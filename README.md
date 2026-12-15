@@ -8,7 +8,7 @@ di kota dengan papan namanya, tapi belum membuka aplikasi apa pun —
 kartunya bertuliskan "Segera hadir", tanpa penanda biru dan tanpa tombol Masuk.
 
 Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
-Kontrol: joystick virtual kiri bawah (sentuh/mouse), atau tombol WASD/panah di keyboard.
+Kontrol: ketuk tanah/jalan untuk berjalan ke titik itu, geser satu jari untuk memutar kamera mengelilingi avatar (ala Virtual Office), cubit dua jari atau roda mouse untuk zoom in/out. Di keyboard WASD/panah tetap bisa, relatif arah kamera.
 Ketuk bangunan, atau dekati pintunya. Bangunan berpenanda biru bisa dimasuki:
 tekan **Masuk** untuk membuka link-nya. Bangunan tanpa penanda belum terhubung.
 

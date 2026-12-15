@@ -19,14 +19,6 @@
   #header h1{font-size:20px;line-height:1.1;color:#1e3a8a;letter-spacing:.5px}
   #header p{font-size:11px;color:#475569;margin-top:2px}
 
-  /* Joystick virtual kiri bawah */
-  #joystick{position:fixed;left:22px;bottom:calc(26px + env(safe-area-inset-bottom));width:124px;height:124px;
-    border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.65);
-    box-shadow:0 6px 20px rgba(15,35,75,.25);z-index:10;touch-action:none}
-  #tongkat{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;
-    background:rgba(255,255,255,.95);box-shadow:0 4px 12px rgba(15,35,75,.35);
-    transform:translate(-50%,-50%);pointer-events:none}
-  #tongkat::after{content:"🕹️";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px}
 
   /* Kartu bangunan terdekat / yang diketuk */
   #kartu{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,140%);
@@ -56,10 +48,9 @@
 
 <div id="header">
   <h1>🏙️ KotaKU</h1>
-  <p>Geser joystick untuk jalan • Ketuk penanda biru untuk masuk</p>
+  <p>Ketuk untuk jalan • Geser untuk putar kamera • Cubit untuk zoom</p>
 </div>
 
-<div id="joystick"><div id="tongkat"></div></div>
 
 <div id="kartu">
   <div id="kartuNama"></div>
@@ -283,35 +274,41 @@ for (const [anggota, porosY] of [[kakiKiri,0.95],[kakiKanan,0.95],[lenganKiri,2.
   anggota.position.y = porosY;
 }
 avatar.add(kakiKiri,kakiKanan,badan,lenganKiri,lenganKanan,kepala,rambut);
-avatar.position.set(-6, 0, 0);
+avatar.position.set(0, 0, 0);   // mulai di persimpangan tengah kota
 scene.add(avatar);
 
-/* ---------- Kontrol: joystick sentuh + keyboard ---------- */
-const arah = { x:0, z:0 };
-const joystick = document.getElementById('joystick');
-const tongkat = document.getElementById('tongkat');
-let sentuhId = null;
+/* ---------- Kontrol: ketuk untuk jalan + keyboard ----------
+   Avatar berjalan ke titik yang diketuk di tanah/jalan.
+   Geser satu jari memutar kamera, cubit dua jari zoom —
+   gesturnya dibedakan di blok gestur di bawah. */
+let tujuanJalan = null;      // {x,z} titik tujuan, null = diam
+let waktuMacet = 0;          // lama avatar terhalang saat menuju tujuan
 
-function gerakJoystick(e){
-  const r = joystick.getBoundingClientRect();
-  let dx = e.clientX - (r.left + r.width/2);
-  let dy = e.clientY - (r.top + r.height/2);
-  const jarak = Math.hypot(dx,dy), maks = r.width/2 - 8;
-  if (jarak > maks){ dx = dx/jarak*maks; dy = dy/jarak*maks; }
-  tongkat.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-  const mati = 8; // zona mati kecil di tengah
-  arah.x = Math.abs(dx) < mati ? 0 : dx/maks;
-  arah.z = Math.abs(dy) < mati ? 0 : dy/maks;
+// Penanda titik tujuan: cincin biru di tanah, berdenyut
+const penandaTujuan = new THREE.Mesh(
+  new THREE.RingGeometry(0.55, 0.85, 32),
+  new THREE.MeshBasicMaterial({ color:0x2563eb, transparent:true, opacity:0.9, side:THREE.DoubleSide })
+);
+penandaTujuan.rotation.x = -Math.PI/2;
+penandaTujuan.position.y = 0.09;
+penandaTujuan.visible = false;
+scene.add(penandaTujuan);
+let penandaSampai = 0;       // penanda tetap terlihat sebentar sesudah sampai
+
+function jalanKe(x, z){
+  tujuanJalan = {
+    x: THREE.MathUtils.clamp(x, -BATAS_KOTA, BATAS_KOTA),
+    z: THREE.MathUtils.clamp(z, -BATAS_KOTA, BATAS_KOTA)
+  };
+  waktuMacet = 0;
+  penandaTujuan.position.x = tujuanJalan.x;
+  penandaTujuan.position.z = tujuanJalan.z;
+  penandaTujuan.visible = true;
 }
-joystick.addEventListener('pointerdown', e => { sentuhId = e.pointerId; joystick.setPointerCapture(sentuhId); gerakJoystick(e); });
-joystick.addEventListener('pointermove', e => { if (e.pointerId === sentuhId) gerakJoystick(e); });
-const lepasJoystick = e => {
-  if (e.pointerId !== sentuhId) return;
-  sentuhId = null; arah.x = 0; arah.z = 0;
-  tongkat.style.transform = 'translate(-50%,-50%)';
-};
-joystick.addEventListener('pointerup', lepasJoystick);
-joystick.addEventListener('pointercancel', lepasJoystick);
+function berhentiJalan(){
+  tujuanJalan = null;
+  penandaSampai = performance.now() + 700;
+}
 
 const tombol = {};
 addEventListener('keydown', e => tombol[e.key.toLowerCase()] = true);
@@ -335,19 +332,19 @@ kartuMasuk.addEventListener('click', () => {
 });
 
 const raycaster = new THREE.Raycaster();
-let ketukAwal = null;
-renderer.domElement.addEventListener('pointerdown', e => ketukAwal = { x:e.clientX, y:e.clientY, t:performance.now() });
-renderer.domElement.addEventListener('pointerup', e => {
-  if (!ketukAwal) return;
-  const geser = Math.hypot(e.clientX-ketukAwal.x, e.clientY-ketukAwal.y);
-  const lama = performance.now() - ketukAwal.t;
-  ketukAwal = null;
-  if (geser > 12 || lama > 400) return;            // itu geseran, bukan ketukan
-  const titik = new THREE.Vector2((e.clientX/innerWidth)*2-1, -(e.clientY/innerHeight)*2+1);
+const bidangTanah = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
+function tanganiKetukan(clientX, clientY){
+  const titik = new THREE.Vector2((clientX/innerWidth)*2-1, -(clientY/innerHeight)*2+1);
   raycaster.setFromCamera(titik, camera);
   const kena = raycaster.intersectObjects(bisaDiketuk, true)[0];
-  if (kena && kena.object.userData.bangunan) tampilkanKartu(kena.object.userData.bangunan);
-});
+  if (kena && kena.object.userData.bangunan){
+    tampilkanKartu(kena.object.userData.bangunan);   // ketuk bangunan = kartu
+    return;
+  }
+  const titikTanah = new THREE.Vector3();
+  if (raycaster.ray.intersectPlane(bidangTanah, titikTanah))
+    jalanKe(titikTanah.x, titikTanah.z);             // ketuk tanah = jalan ke sana
+}
 
 /* ---------- Gerak avatar + tabrakan bangunan ---------- */
 function tabrakan(x, z){
@@ -359,24 +356,59 @@ function tabrakan(x, z){
 
 const KECEPATAN = 10.5;
 let ayun = 0, sedangJalan = false;
+// Sudut kamera (dideklarasikan di sini karena keyboard relatif kamera)
+let sudutKamera = 0, sudutKameraTarget = 0;          // putaran mengelilingi avatar
+let kemiringanKamera = 0.78, kemiringanTarget = 0.78; // sudut dari atas (rad)
 function perbaruiAvatar(dt){
-  let dx = arah.x, dz = arah.z;
-  if (tombol['a'] || tombol['arrowleft'])  dx -= 1;
-  if (tombol['d'] || tombol['arrowright']) dx += 1;
-  if (tombol['w'] || tombol['arrowup'])    dz -= 1;
-  if (tombol['s'] || tombol['arrowdown'])  dz += 1;
+  let dx = 0, dz = 0;
+  // Keyboard relatif arah kamera: W = menjauhi kamera, D = ke kanan layar
+  const majuX = -Math.sin(sudutKamera), majuZ = -Math.cos(sudutKamera);
+  const kananX = Math.cos(sudutKamera), kananZ = -Math.sin(sudutKamera);
+  if (tombol['w'] || tombol['arrowup'])    { dx += majuX;  dz += majuZ; }
+  if (tombol['s'] || tombol['arrowdown'])  { dx -= majuX;  dz -= majuZ; }
+  if (tombol['d'] || tombol['arrowright']) { dx += kananX; dz += kananZ; }
+  if (tombol['a'] || tombol['arrowleft'])  { dx -= kananX; dz -= kananZ; }
+  if (dx || dz) tujuanJalan = null;                  // keyboard mengambil alih
+  else if (tujuanJalan){
+    dx = tujuanJalan.x - avatar.position.x;
+    dz = tujuanJalan.z - avatar.position.z;
+    if (Math.hypot(dx,dz) < 0.3){ berhentiJalan(); dx = 0; dz = 0; }
+  }
   const panjang = Math.hypot(dx,dz);
   sedangJalan = panjang > 0.05;
   if (!sedangJalan){
     kakiKiri.rotation.x = kakiKanan.rotation.x = lenganKiri.rotation.x = lenganKanan.rotation.x = 0;
+    avatar.position.y = 0;
     return;
   }
-  dx /= Math.max(panjang,1); dz /= Math.max(panjang,1);
-  const nx = THREE.MathUtils.clamp(avatar.position.x + dx*KECEPATAN*dt, -BATAS_KOTA, BATAS_KOTA);
-  const nz = THREE.MathUtils.clamp(avatar.position.z + dz*KECEPATAN*dt, -BATAS_KOTA, BATAS_KOTA);
-  if (!tabrakan(nx, avatar.position.z)) avatar.position.x = nx;   // geser menyusuri dinding
-  if (!tabrakan(avatar.position.x, nz)) avatar.position.z = nz;
-  avatar.rotation.y = Math.atan2(dx, dz);
+  dx /= panjang; dz /= panjang;
+  // Langkah tidak melebihi sisa jarak ke tujuan supaya berhenti tepat
+  let langkah = KECEPATAN * dt;
+  if (tujuanJalan) langkah = Math.min(langkah, panjang);
+  const sebelumX = avatar.position.x, sebelumZ = avatar.position.z;
+  // Sub-langkah kecil supaya avatar bisa merapat ke dinding dan
+  // bergeser menyusurinya, tidak berhenti jauh karena langkah besar
+  let sisaLangkah = langkah;
+  while (sisaLangkah > 0){
+    const sub = Math.min(sisaLangkah, 0.2); sisaLangkah -= sub;
+    const nx = THREE.MathUtils.clamp(avatar.position.x + dx*sub, -BATAS_KOTA, BATAS_KOTA);
+    const nz = THREE.MathUtils.clamp(avatar.position.z + dz*sub, -BATAS_KOTA, BATAS_KOTA);
+    if (!tabrakan(nx, avatar.position.z)) avatar.position.x = nx;
+    if (!tabrakan(avatar.position.x, nz)) avatar.position.z = nz;
+  }
+  if (tujuanJalan){
+    const bergerak = Math.hypot(avatar.position.x-sebelumX, avatar.position.z-sebelumZ);
+    if (bergerak < langkah * 0.15){
+      waktuMacet += dt;                              // terhalang bangunan
+      if (waktuMacet > 0.6) berhentiJalan();         // menyerah, berhenti di sini
+    } else waktuMacet = 0;
+  }
+  // Berputar halus menghadap arah jalan
+  const hadapTarget = Math.atan2(dx, dz);
+  let selisih = hadapTarget - avatar.rotation.y;
+  while (selisih > Math.PI) selisih -= Math.PI*2;
+  while (selisih < -Math.PI) selisih += Math.PI*2;
+  avatar.rotation.y += selisih * Math.min(1, dt*12);
   ayun += dt * 11;
   const s = Math.sin(ayun) * 0.65;
   kakiKiri.rotation.x = s;  kakiKanan.rotation.x = -s;
@@ -400,9 +432,86 @@ function cekDekatBangunan(){
   }
 }
 
+/* ---------- Kamera ala Virtual Office + gestur ----------
+   Rasa kontrolnya mengikuti Virtual Office (OrbitControls:
+   geser memutar, cubit/scroll zoom, ada damping), diterapkan
+   mengelilingi avatar yang diikuti kamera:
+   - ketuk singkat        = jalan ke titik / ketuk bangunan
+   - geser satu jari      = putar kamera mengelilingi avatar
+   - cubit dua jari       = zoom in/out
+   - roda mouse (desktop) = zoom in/out
+   skalaZoom 1 = jarak awal. Lebih kecil = kamera lebih dekat. */
+const ZOOM_MIN = 0.45;    // paling dekat, tidak menembus avatar/bangunan
+const ZOOM_MAKS = 1.9;    // paling jauh, kota tetap terlihat
+let skalaZoom = 1, skalaZoomTarget = 1;
+const jepitZoom = v => THREE.MathUtils.clamp(v, ZOOM_MIN, ZOOM_MAKS);
+const KEMIRINGAN_MIN = 0.35;   // kamera paling tegak dari atas
+const KEMIRINGAN_MAKS = 1.35;  // kamera paling rendah, tidak masuk tanah
+
+renderer.domElement.addEventListener('wheel', e => {
+  e.preventDefault();
+  skalaZoomTarget = jepitZoom(skalaZoomTarget * Math.exp(e.deltaY * 0.0012));
+}, { passive:false });
+
+const penunjukAktif = new Map();
+let gestur = null;        // gestur satu jari yang sedang berjalan
+let cubitAwal = null;     // {jarak, skala} saat cubit dimulai
+let abaikanKetukSampai = 0;
+function jarakDuaJari(){
+  const [a,b] = [...penunjukAktif.values()];
+  return Math.hypot(a.x-b.x, a.y-b.y);
+}
+renderer.domElement.addEventListener('pointerdown', e => {
+  penunjukAktif.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if (penunjukAktif.size === 2){
+    cubitAwal = { jarak: jarakDuaJari(), skala: skalaZoomTarget };
+    gestur = null;                                   // bukan ketukan/geseran
+  } else if (penunjukAktif.size === 1){
+    gestur = { id:e.pointerId, xAwal:e.clientX, yAwal:e.clientY,
+               xLalu:e.clientX, yLalu:e.clientY, t:performance.now(), geser:false };
+  }
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!penunjukAktif.has(e.pointerId)) return;
+  penunjukAktif.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if (cubitAwal && penunjukAktif.size >= 2){
+    const jarak = jarakDuaJari();
+    if (jarak > 10) skalaZoomTarget = jepitZoom(cubitAwal.skala * cubitAwal.jarak / jarak);
+    return;
+  }
+  if (!gestur || e.pointerId !== gestur.id) return;
+  const dx = e.clientX - gestur.xLalu, dy = e.clientY - gestur.yLalu;
+  gestur.xLalu = e.clientX; gestur.yLalu = e.clientY;
+  if (Math.hypot(e.clientX-gestur.xAwal, e.clientY-gestur.yAwal) > 12) gestur.geser = true;
+  if (gestur.geser){                                 // geser = putar kamera
+    sudutKameraTarget -= dx * 0.0055;
+    kemiringanTarget = THREE.MathUtils.clamp(
+      kemiringanTarget - dy * 0.0045, KEMIRINGAN_MIN, KEMIRINGAN_MAKS);
+  }
+});
+const lepasPenunjuk = e => {
+  const wasCubit = !!cubitAwal;
+  penunjukAktif.delete(e.pointerId);
+  if (wasCubit && penunjukAktif.size < 2){
+    cubitAwal = null;
+    abaikanKetukSampai = performance.now() + 350;    // lepas cubit bukan ketukan
+    gestur = null;
+    return;
+  }
+  if (!gestur || e.pointerId !== gestur.id) return;
+  const g = gestur; gestur = null;
+  if (e.type !== 'pointerup' || g.geser) return;     // geseran kamera, bukan ketukan
+  if (performance.now() - g.t > 450) return;         // tekan lama, bukan ketukan
+  if (performance.now() < abaikanKetukSampai) return;
+  tanganiKetukan(e.clientX, e.clientY);
+};
+renderer.domElement.addEventListener('pointerup', lepasPenunjuk);
+renderer.domElement.addEventListener('pointercancel', lepasPenunjuk);
+
 /* ---------- Putaran utama ---------- */
 const jam = new THREE.Clock();
 const targetKamera = new THREE.Vector3();
+const titikFokus = new THREE.Vector3(0, 0, 0);
 function putar(){
   requestAnimationFrame(putar);
   const dt = Math.min(jam.getDelta(), 0.1);
@@ -413,12 +522,29 @@ function putar(){
     pin.position.y = pin.userData.yAwal + Math.sin(t*2 + pin.userData.fase) * 0.35;
     pin.rotation.y = Math.sin(t*1.4 + pin.userData.fase) * 0.35;
   }
-  targetKamera.set(avatar.position.x, 21, avatar.position.z + 27);
-  camera.position.lerp(targetKamera, 1 - Math.pow(0.0015, dt));
-  camera.lookAt(avatar.position.x, 2, avatar.position.z - 4);
+  // Penanda titik tujuan berdenyut, hilang sesaat sesudah sampai
+  if (penandaTujuan.visible){
+    const denyut = 1 + Math.sin(t*6) * 0.18;
+    penandaTujuan.scale.set(denyut, denyut, 1);
+    if (!tujuanJalan && performance.now() > penandaSampai) penandaTujuan.visible = false;
+  }
+  // Kamera orbit mengikuti avatar dengan damping ala Virtual Office
+  const redam = 1 - Math.exp(-8*dt);
+  skalaZoom += (skalaZoomTarget - skalaZoom) * redam;
+  sudutKamera += (sudutKameraTarget - sudutKamera) * redam;
+  kemiringanKamera += (kemiringanTarget - kemiringanKamera) * redam;
+  titikFokus.lerp(avatar.position, 1 - Math.pow(0.0015, dt));
+  const jarakKamera = 34.2 * skalaZoom;
+  const mendatar = jarakKamera * Math.sin(kemiringanKamera);
+  targetKamera.set(
+    titikFokus.x + mendatar * Math.sin(sudutKamera),
+    jarakKamera * Math.cos(kemiringanKamera),
+    titikFokus.z + mendatar * Math.cos(sudutKamera));
+  camera.position.copy(targetKamera);
+  camera.lookAt(titikFokus.x, 2, titikFokus.z);
   renderer.render(scene, camera);
 }
-camera.position.set(-6, 21, 27);
+camera.position.set(-6, 34.2*Math.cos(kemiringanKamera), 34.2*Math.sin(kemiringanKamera));
 putar();
 setTimeout(() => document.getElementById('pembuka').classList.add('hilang'), 600);
 
@@ -429,7 +555,13 @@ addEventListener('resize', () => {
 });
 
 /* Pegangan untuk uji otomatis (tidak mengganggu pemakaian biasa) */
-window.__kotaku = { avatar, arah, BANGUNAN, tabrakan, scene, camera, renderer, penanda, bisaDiketuk };
+window.__kotaku = { avatar, BANGUNAN, tabrakan, scene, camera, renderer, penanda, bisaDiketuk,
+  jalanKe, get tujuan(){ return tujuanJalan; }, get penandaTujuan(){ return penandaTujuan; },
+  kamera: { get sudut(){ return sudutKamera; }, get sudutTarget(){ return sudutKameraTarget; },
+            get kemiringan(){ return kemiringanKamera; },
+            aturSudut(v){ sudutKameraTarget = v; } },
+  zoom: { get skala(){ return skalaZoom; }, get target(){ return skalaZoomTarget; },
+          atur(v){ skalaZoomTarget = jepitZoom(v); }, MIN: ZOOM_MIN, MAKS: ZOOM_MAKS } };
 </script>
 </body>
 </html>
