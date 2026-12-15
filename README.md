@@ -11,9 +11,12 @@ Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
 ## Isi kota
 
 - Tata letak **huruf U**: deretan gedung mengelilingi tiga sisi
-  (belakang 4, kiri, kanan), **halaman taman di tengah** (rumput, air
-  mancur, pohon, jalan setapak, bangku, lampu taman, petak bunga),
-  gerbang KotaKU di sisi terbuka. Avatar mulai di taman dekat gerbang.
+  (belakang 4, kiri, kanan) dengan **jarak antar gedung 16 satuan
+  (celah 6)** supaya tidak saling menutupi, **halaman taman di tengah**
+  (rumput, air mancur, pohon, jalan setapak, bangku, lampu taman,
+  petak bunga), gerbang KotaKU di sisi terbuka. Avatar mulai di taman.
+  Tampilan awal cukup jauh untuk melihat seluruh deretan belakang;
+  papan nama gedung samping terbaca setelah kamera diputar.
 - **Satu gedung contoh terhubung**: KANTOR → Virtual Office
   (https://t.me/virtual_office_id_bot), berpenanda biru melayang.
 - Sisanya **gedung kosong siap edit**: Toko A, Gedung B, Toko C, dst.
@@ -61,6 +64,11 @@ sudah terlihat semua orang sebelum tahap itu selesai.
 
 - Ketuk tanah/taman: avatar berjalan ke titik itu (cincin biru penanda).
 - Ketuk gedung: pemilik membuka menu edit; pengunjung membuka link.
+  Ambang ketuk dilonggarkan untuk jari sungguhan (geser sampai 24px,
+  durasi sampai 1,5 detik, posisi jari mendarat yang dipakai), dan tiap
+  gedung punya kotak sentuh tak terlihat sedikit lebih besar dari
+  bangunannya — perbaikan laporan Martin 15 Des 2026 malam bahwa
+  gedung tidak bisa diklik di HP.
 - Geser satu jari: memutar kamera mengelilingi avatar (ala Virtual Office).
 - Cubit dua jari / roda mouse: zoom in/out.
 - Keyboard WASD/panah tetap bisa di desktop, relatif arah kamera.

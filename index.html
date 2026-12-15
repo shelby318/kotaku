@@ -10,7 +10,7 @@
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{width:100%;height:100%;overflow:hidden;background:#87ceeb;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
   #layar{position:fixed;inset:0}
-  canvas{display:block}
+  canvas{display:block;touch-action:none}
 
   /* Header kecil di atas */
   #header{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
@@ -22,7 +22,7 @@
   /* Lencana mode pemilik/pengunjung */
   #mode{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:10;
     background:rgba(30,58,138,.9);color:#fff;border-radius:999px;padding:6px 12px;
-    font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(15,35,75,.25);display:none}
+    font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(15,35,75,.25);display:none;pointer-events:none}
 
   /* Tombol tambah gedung (khusus pemilik) */
   #tambahGedung{position:fixed;right:16px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:11;
@@ -148,15 +148,15 @@ import * as THREE from 'three';
    hadap = arah pintu menghadap taman (putaran Y grup gedung;
    pintu lokal ada di sisi +z). */
 const SLOT = [
-  // Deretan belakang (menghadap taman, +z)
-  { x:-18, z:-22, hadap:0 }, { x:-6, z:-22, hadap:0 },
-  { x:  6, z:-22, hadap:0 }, { x:18, z:-22, hadap:0 },
+  // Deretan belakang (menghadap taman, +z) — jarak 16, celah 6 antar gedung
+  { x:-24, z:-24, hadap:0 }, { x:-8, z:-24, hadap:0 },
+  { x:  8, z:-24, hadap:0 }, { x:24, z:-24, hadap:0 },
   // Deretan kiri (menghadap taman, +x)
-  { x:-23, z:-12, hadap: Math.PI/2 }, { x:-23, z:0,  hadap: Math.PI/2 },
-  { x:-23, z: 12, hadap: Math.PI/2 }, { x:-23, z:24, hadap: Math.PI/2 },
+  { x:-30, z:-14, hadap: Math.PI/2 }, { x:-30, z:2,  hadap: Math.PI/2 },
+  { x:-30, z: 18, hadap: Math.PI/2 }, { x:-30, z:34, hadap: Math.PI/2 },
   // Deretan kanan (menghadap taman, -x)
-  { x: 23, z:-12, hadap:-Math.PI/2 }, { x: 23, z:0,  hadap:-Math.PI/2 },
-  { x: 23, z: 12, hadap:-Math.PI/2 }, { x: 23, z:24, hadap:-Math.PI/2 },
+  { x: 30, z:-14, hadap:-Math.PI/2 }, { x: 30, z:2,  hadap:-Math.PI/2 },
+  { x: 30, z: 18, hadap:-Math.PI/2 }, { x: 30, z:34, hadap:-Math.PI/2 },
 ];
 const LEBAR_GEDUNG = 10, KEDALAMAN = 8;
 const PALET = [ // [dinding, atap] bergilir untuk gedung kosong
@@ -263,17 +263,17 @@ document.getElementById('layar').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 80, 160);
+scene.fog = new THREE.Fog(0x87ceeb, 110, 210);
 
-const camera = new THREE.PerspectiveCamera(58, innerWidth/innerHeight, 0.1, 300);
+const camera = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 68 : 58, innerWidth/innerHeight, 0.1, 300);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x66bb66, 0.95));
 const matahari = new THREE.DirectionalLight(0xffffff, 1.6);
 matahari.position.set(30, 45, 25);
 matahari.castShadow = true;
 matahari.shadow.mapSize.set(2048, 2048);
-matahari.shadow.camera.left = -55; matahari.shadow.camera.right = 55;
-matahari.shadow.camera.top = 55;   matahari.shadow.camera.bottom = -55;
+matahari.shadow.camera.left = -62; matahari.shadow.camera.right = 62;
+matahari.shadow.camera.top = 62;   matahari.shadow.camera.bottom = -62;
 scene.add(matahari);
 
 const bahan = (warna) => new THREE.MeshLambertMaterial({ color: warna });
@@ -289,17 +289,17 @@ function bidang(w,d,x,z,warna,y){
 }
 
 /* ---------- Tanah, taman tengah, jalan setapak ---------- */
-const tanah = new THREE.Mesh(new THREE.PlaneGeometry(130,130), bahan(0x3fbf5f));
+const tanah = new THREE.Mesh(new THREE.PlaneGeometry(170,170), bahan(0x3fbf5f));
 tanah.rotation.x = -Math.PI/2; tanah.receiveShadow = true;
 scene.add(tanah);
 // Halaman taman di tengah huruf U (rumput lebih terang)
-bidang(37, 48, 0, 6, 0x6ee787, 0.02);
+bidang(46, 58, 0, 6, 0x6ee787, 0.02);
 // Jalan setapak: keliling depan gedung + salib di tengah taman
-bidang(40, 3.2, 0, -16.4, 0xe7ddc4, 0.04);          // depan deretan belakang
-bidang(3.2, 46, -17.4, 6, 0xe7ddc4, 0.04);          // depan deretan kiri
-bidang(3.2, 46,  17.4, 6, 0xe7ddc4, 0.04);          // depan deretan kanan
-bidang(4, 50, 0, 7, 0xf0e6cc, 0.05);                // jalan tengah ke gerbang
-bidang(35, 3.6, 0, 8, 0xf0e6cc, 0.05);              // jalan melintang taman
+bidang(52, 3.2, 0, -18.4, 0xe7ddc4, 0.04);          // depan deretan belakang
+bidang(3.2, 56, -24.4, 10, 0xe7ddc4, 0.04);         // depan deretan kiri
+bidang(3.2, 56,  24.4, 10, 0xe7ddc4, 0.04);         // depan deretan kanan
+bidang(4, 60, 0, 10, 0xf0e6cc, 0.05);               // jalan tengah ke gerbang
+bidang(44, 3.6, 0, 10, 0xf0e6cc, 0.05);             // jalan melintang taman
 
 /* ---------- Pohon, lampu, bangku, bunga, air mancur, gerbang ---------- */
 function pohon(x,z,skala=1){
@@ -311,8 +311,8 @@ function pohon(x,z,skala=1){
   g.position.set(x,0,z); g.scale.setScalar(skala);
   scene.add(g);
 }
-[[-13,-12],[13,-12],[-13,2],[13,2],[-13,16],[13,16],[-8,25],[8,25],
- [-32,-20],[32,-20],[-32,30],[32,30],[-14,-30],[14,-30]
+[[-18,-13],[18,-13],[-18,3],[18,3],[-18,19],[18,19],[-10,29],[10,29],
+ [-40,-22],[40,-22],[-40,36],[40,36],[-16,-34],[16,-34]
 ].forEach(([x,z],i)=>pohon(x,z, 0.9 + (i%3)*0.18));
 
 function lampu(x,z){
@@ -324,7 +324,7 @@ function lampu(x,z){
   bola.position.y = 3.7; g.add(bola);
   g.position.set(x,0,z); scene.add(g);
 }
-[[-15.5,-14],[15.5,-14],[-15.5,6],[15.5,6],[-15.5,26],[15.5,26],[-3.2,20],[3.2,20]]
+[[-22.5,-16],[22.5,-16],[-22.5,8],[22.5,8],[-22.5,28],[22.5,28],[-3.2,24],[3.2,24]]
   .forEach(([x,z])=>lampu(x,z));
 
 function bangku(x,z,putar){
@@ -336,12 +336,12 @@ function bangku(x,z,putar){
   g.position.set(x,0,z); g.rotation.y = putar;
   scene.add(g);
 }
-bangku(-5.5,-6, Math.PI/2); bangku(5.5,-6, -Math.PI/2);
-bangku(-5.5,14, Math.PI/2); bangku(5.5,14, -Math.PI/2);
+bangku(-6,-8, Math.PI/2); bangku(6,-8, -Math.PI/2);
+bangku(-6,16, Math.PI/2); bangku(6,16, -Math.PI/2);
 
 // Petak bunga warna-warni di taman
 const warnaBunga = [0xef4444,0xfacc15,0xec4899,0xffffff,0xf97316];
-for (const [cx,cz] of [[-10,-10],[10,-10],[-10,20],[10,20]]){
+for (const [cx,cz] of [[-13,-12],[13,-12],[-13,22],[13,22]]){
   bidang(5,2.4,cx,cz,0x7c4a21,0.06);
   for (let i=0;i<14;i++){
     const bunga = new THREE.Mesh(new THREE.SphereGeometry(0.22,8,6),
@@ -352,7 +352,7 @@ for (const [cx,cz] of [[-10,-10],[10,-10],[-10,20],[10,20]]){
 }
 
 // Air mancur di tengah taman
-const AIR_MANCUR = { x:0, z:-6, r:3.1 };
+const AIR_MANCUR = { x:0, z:-8, r:3.1 };
 {
   const g = new THREE.Group();
   const bibir = new THREE.Mesh(new THREE.CylinderGeometry(3.1,3.3,0.8,24), bahan(0xd6d3cd));
@@ -420,6 +420,15 @@ function buatGedung(g){
   pin.visible = !!g.link;
   grup.add(pin); penanda.push(pin);
 
+  // Kotak sentuh tak terlihat, sedikit lebih besar dari gedung,
+  // supaya ketukan jari yang meleset sedikit tetap mengenai gedung.
+  const kotakSentuh = new THREE.Mesh(
+    new THREE.BoxGeometry(LEBAR_GEDUNG+2.4, g.tinggi+3.2, KEDALAMAN+2.4),
+    new THREE.MeshBasicMaterial({ visible:false })
+  );
+  kotakSentuh.position.y = (g.tinggi+3.2)/2;
+  grup.add(kotakSentuh);
+
   grup.position.set(slot.x, 0, slot.z);
   grup.rotation.y = slot.hadap;
   grup.traverse(o => { o.userData.gedung = g; });
@@ -439,7 +448,7 @@ for (const g of data.gedung) buatGedung(g);
     new THREE.MeshBasicMaterial({ map: teksturPapan('KotaKU', 0x1d4ed8), transparent:true }));
   papan.position.set(0, 5.6, 0);
   g.add(papan);
-  g.position.set(0, 0, 31);
+  g.position.set(0, 0, 39);
   scene.add(g);
 }
 
@@ -517,12 +526,12 @@ for (const [anggota, porosY] of [[kakiKiri,0.95],[kakiKanan,0.95],[lenganKiri,2.
   anggota.position.y = porosY;
 }
 avatar.add(kakiKiri,kakiKanan,badan,lenganKiri,lenganKanan,kepala,rambut);
-avatar.position.set(0, 0, 16);   // mulai di taman, dekat gerbang
+avatar.position.set(0, 0, 12);   // mulai di taman, dekat gerbang
 avatar.rotation.y = Math.PI;     // menghadap deretan gedung belakang
 scene.add(avatar);
 
 /* ---------- Kontrol: ketuk untuk jalan + keyboard ---------- */
-const BATAS = { x:34, zMin:-32, zMaks:36 };
+const BATAS = { x:40, zMin:-36, zMaks:44 };
 let tujuanJalan = null;
 let waktuMacet = 0;
 
@@ -563,7 +572,9 @@ addEventListener('keyup', e => tombol[e.key.toLowerCase()] = false);
 const raycaster = new THREE.Raycaster();
 const bidangTanah = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
 function tanganiKetukan(clientX, clientY){
-  const titik = new THREE.Vector2((clientX/innerWidth)*2-1, -(clientY/innerHeight)*2+1);
+  const rect = renderer.domElement.getBoundingClientRect();
+  const titik = new THREE.Vector2(
+    ((clientX-rect.left)/rect.width)*2-1, -((clientY-rect.top)/rect.height)*2+1);
   raycaster.setFromCamera(titik, camera);
   const kena = raycaster.intersectObjects(bisaDiketuk, true)[0];
   if (kena && kena.object.userData.gedung){
@@ -654,8 +665,8 @@ function perbaruiAvatar(dt){
    - geser satu jari      = putar kamera mengelilingi avatar
    - cubit dua jari       = zoom in/out
    - roda mouse (desktop) = zoom in/out */
-const ZOOM_MIN = 0.45, ZOOM_MAKS = 1.9;
-let skalaZoom = 1.45, skalaZoomTarget = 1.45;
+const ZOOM_MIN = 0.45, ZOOM_MAKS = 2.6;
+let skalaZoom = 2.5, skalaZoomTarget = 2.5;
 const jepitZoom = v => THREE.MathUtils.clamp(v, ZOOM_MIN, ZOOM_MAKS);
 const KEMIRINGAN_MIN = 0.35, KEMIRINGAN_MAKS = 1.35;
 
@@ -672,7 +683,10 @@ function jarakDuaJari(){
   const [a,b] = [...penunjukAktif.values()];
   return Math.hypot(a.x-b.x, a.y-b.y);
 }
+const AMBANG_GESER = 24;        // px; jari sungguhan sering bergeser belasan px saat mengetuk
+const AMBANG_DURASI_KETUK = 1500; // ms; ketuk santai di HP bisa jauh lebih lama dari 450ms
 renderer.domElement.addEventListener('pointerdown', e => {
+  try { renderer.domElement.setPointerCapture(e.pointerId); } catch(err){}
   penunjukAktif.set(e.pointerId, { x:e.clientX, y:e.clientY });
   if (penunjukAktif.size === 2){
     cubitAwal = { jarak: jarakDuaJari(), skala: skalaZoomTarget };
@@ -693,7 +707,7 @@ renderer.domElement.addEventListener('pointermove', e => {
   if (!gestur || e.pointerId !== gestur.id) return;
   const dx = e.clientX - gestur.xLalu, dy = e.clientY - gestur.yLalu;
   gestur.xLalu = e.clientX; gestur.yLalu = e.clientY;
-  if (Math.hypot(e.clientX-gestur.xAwal, e.clientY-gestur.yAwal) > 12) gestur.geser = true;
+  if (Math.hypot(e.clientX-gestur.xAwal, e.clientY-gestur.yAwal) > AMBANG_GESER) gestur.geser = true;
   if (gestur.geser){
     sudutKameraTarget -= dx * 0.0055;
     kemiringanTarget = THREE.MathUtils.clamp(
@@ -711,10 +725,13 @@ const lepasPenunjuk = e => {
   }
   if (!gestur || e.pointerId !== gestur.id) return;
   const g = gestur; gestur = null;
-  if (e.type !== 'pointerup' || g.geser) return;
-  if (performance.now() - g.t > 450) return;
+  if (g.geser) return;
+  if (performance.now() - g.t > AMBANG_DURASI_KETUK) return;
   if (performance.now() < abaikanKetukSampai) return;
-  tanganiKetukan(e.clientX, e.clientY);
+  // Raycast dari posisi jari mendarat, bukan posisi lepas (jari sering
+  // bergeser saat diangkat). pointercancel singkat juga dihitung ketuk,
+  // karena WebView Telegram kadang membatalkan pointer di akhir ketukan.
+  tanganiKetukan(g.xAwal, g.yAwal);
 };
 renderer.domElement.addEventListener('pointerup', lepasPenunjuk);
 renderer.domElement.addEventListener('pointercancel', lepasPenunjuk);
@@ -722,7 +739,7 @@ renderer.domElement.addEventListener('pointercancel', lepasPenunjuk);
 /* ---------- Putaran utama ---------- */
 const jam = new THREE.Clock();
 const targetKamera = new THREE.Vector3();
-const titikFokus = new THREE.Vector3(0, 0, 16);
+const titikFokus = new THREE.Vector3(0, 0, 12);
 function putar(){
   requestAnimationFrame(putar);
   const dt = Math.min(jam.getDelta(), 0.1);
@@ -759,11 +776,15 @@ perbaruiModeUI();
 putar();
 setTimeout(() => document.getElementById('pembuka').classList.add('hilang'), 600);
 
-addEventListener('resize', () => {
+function sesuaikanUkuran(){
   camera.aspect = innerWidth/innerHeight;
+  camera.fov = innerWidth < innerHeight ? 68 : 58;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-});
+}
+addEventListener('resize', sesuaikanUkuran);
+if (window.visualViewport) visualViewport.addEventListener('resize', sesuaikanUkuran);
+if (tg && tg.onEvent) { try { tg.onEvent('viewportChanged', sesuaikanUkuran); } catch(e){} }
 
 /* Pegangan untuk uji otomatis (tidak mengganggu pemakaian biasa) */
 window.__kotaku = { avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
