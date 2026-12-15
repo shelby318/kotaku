@@ -10,18 +10,20 @@ Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
 
 ## Isi kota
 
-- Tata letak **huruf U** ringkas yang melebar ke depan: deretan
-  belakang 4 gedung, deretan samping menjauh dari tengah makin ke
-  depan, **halaman taman di tengah** (rumput, air mancur, pohon,
-  jalan setapak, bangku, lampu taman, petak bunga), gerbang KotaKU
-  di sisi terbuka. Avatar mulai di taman.
+- Tata letak **huruf U**: deretan belakang 4 gedung direnggangkan,
+  deretan samping digeser lebih keluar dan jauh lebih ke depan,
+  **halaman taman di tengah** (rumput, air mancur, pohon, jalan
+  setapak, bangku, lampu taman, petak bunga), gerbang KotaKU di
+  sisi terbuka. Avatar mulai di taman. Kamera awal lebih jauh dan
+  lebih dari atas.
 - **Papan nama billboard** melayang di atas atap tiap gedung, selalu
-  menghadap kamera. Dari tampilan awal layar portrait **semua papan
-  nama gedung awal terlihat dan terbaca**, termasuk Toko A dan
-  Toko C yang sebelumnya terhalang gedung samping (laporan Martin
-  15 Des 2026 malam). Gedung belakang lebih tinggi dari gedung
-  samping untuk alasan yang sama.
-- Penanda versi **v3** tampil kecil di header, supaya mudah
+  menghadap kamera. Dari tampilan awal layar portrait **badan dan
+  papan nama semua gedung awal terlihat utuh**, tidak ada yang
+  tertutup gedung lain atau terpotong tepi layar — termasuk Toko A
+  dan Toko C yang badannya sebelumnya terhalang gedung samping
+  (laporan Martin 15 Des 2026 malam, diperbaiki di v4; yang diubah
+  hanya tata letak + kamera awal, perilaku klik/link/edit tetap).
+- Penanda versi **v4** tampil kecil di header, supaya mudah
   memastikan versi terbaru yang terbuka (bukan cache lama).
 - **Satu gedung contoh terhubung**: KANTOR → Virtual Office
   (https://t.me/virtual_office_id_bot), berpenanda biru melayang.

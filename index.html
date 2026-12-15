@@ -92,7 +92,7 @@
 <div id="layar"></div>
 
 <div id="header">
-  <h1>🏙️ KotaKU <span id="versi">v3</span></h1>
+  <h1>🏙️ KotaKU <span id="versi">v4</span></h1>
   <p>Ketuk untuk jalan • Geser putar kamera • Cubit zoom</p>
 </div>
 <div id="mode"></div>
@@ -122,7 +122,7 @@
 
 <div id="pembuka">
   <h1>🏙️ KotaKU</h1>
-  <p>Kota kecilmu sedang dibangun… (v3)</p>
+  <p>Kota kecilmu sedang dibangun… (v4)</p>
 </div>
 <script>
   // Pengaman: layar pembuka tidak boleh menelan sentuhan selamanya
@@ -164,23 +164,28 @@ import * as THREE from 'three';
 /* Slot posisi gedung mengelilingi huruf U.
    hadap = arah pintu menghadap taman (putaran Y grup gedung;
    pintu lokal ada di sisi +z).
-   Tata letak ringkas + melebar ke depan (trapezoid): deretan
-   belakang tidak terlalu lebar dan deretan samping menjauh
-   dari tengah makin ke depan, supaya dari kamera awal layar
-   portrait tidak ada gedung menutupi papan nama gedung lain
-   (laporan Martin: Toko A dan Toko C terhalang). */
+   Tata letak v4 (laporan Martin 15 Des 2026 malam: badan
+   Toko A dan Toko C masih TERHALANG gedung samping, walau
+   papan namanya terbaca): deretan belakang direnggangkan,
+   deretan samping digeser lebih keluar dan jauh lebih ke
+   depan (gedung samping pertama sejajar jauh di depan gedung
+   sudut belakang), sehingga dari kamera awal layar portrait
+   BADAN semua gedung awal terlihat utuh, tidak ada yang
+   tertutup gedung lain dan tidak terpotong tepi layar.
+   Nomor slot tidak berubah, data tersimpan lama tetap cocok. */
 const SLOT = [
-  // Deretan belakang (menghadap taman, +z) — jarak 13, celah 4
-  { x:-19.5, z:-21, hadap:0 }, { x:-6.5, z:-21, hadap:0 },
-  { x:  6.5, z:-21, hadap:0 }, { x:19.5, z:-21, hadap:0 },
-  // Deretan kiri (menghadap taman, +x), melebar ke depan
-  { x:-23.5, z:-9, hadap: Math.PI/2 }, { x:-25,   z:5,  hadap: Math.PI/2 },
-  { x:-26.5, z:19, hadap: Math.PI/2 }, { x:-28,   z:33, hadap: Math.PI/2 },
-  // Deretan kanan (menghadap taman, -x), melebar ke depan
-  { x: 23.5, z:-9, hadap:-Math.PI/2 }, { x: 25,   z:5,  hadap:-Math.PI/2 },
-  { x: 26.5, z:19, hadap:-Math.PI/2 }, { x: 28,   z:33, hadap:-Math.PI/2 },
+  // Deretan belakang (menghadap taman, +z) — jarak 14, celah 6
+  { x:-21, z:-23, hadap:0 }, { x:-7, z:-23, hadap:0 },
+  { x:  7, z:-23, hadap:0 }, { x:21, z:-23, hadap:0 },
+  // Deretan kiri (menghadap taman, +x) — mulai jauh di depan
+  // gedung sudut belakang, melebar ke depan, jarak 15, celah 7
+  { x:-26,   z:-5, hadap: Math.PI/2 }, { x:-27.5, z:10, hadap: Math.PI/2 },
+  { x:-29,   z:25, hadap: Math.PI/2 }, { x:-30.5, z:40, hadap: Math.PI/2 },
+  // Deretan kanan (menghadap taman, -x)
+  { x: 26,   z:-5, hadap:-Math.PI/2 }, { x: 27.5, z:10, hadap:-Math.PI/2 },
+  { x: 29,   z:25, hadap:-Math.PI/2 }, { x: 30.5, z:40, hadap:-Math.PI/2 },
 ];
-const LEBAR_GEDUNG = 9, KEDALAMAN = 7.5;
+const LEBAR_GEDUNG = 8, KEDALAMAN = 7;
 const PALET = [ // [dinding, atap] bergilir untuk gedung kosong
   [0xf97316,0xc2410c],[0x8b5cf6,0x5b21b6],[0xfacc15,0xca8a04],
   [0x22c55e,0x15803d],[0xec4899,0xbe185d],[0x14b8a6,0x0f766e],
@@ -190,11 +195,10 @@ const namaKosong = i => (i % 2 === 0 ? 'Toko ' : 'Gedung ') + String.fromCharCod
 
 /* Gedung awal: satu contoh terhubung, sisanya kosong siap edit.
    Hanya 6 gedung terisi di awal (deretan belakang penuh +
-   sepasang gedung samping paling belakang) supaya dari kamera
-   awal layar portrait SEMUA papan nama terlihat dan terbaca;
-   6 slot lain menunggu fitur Tambah Gedung.
-   Gedung belakang lebih tinggi dari gedung samping supaya
-   papan namanya tidak tertutup. */
+   sepasang gedung samping pertama) supaya dari kamera awal
+   layar portrait badan + papan nama semua gedung awal
+   terlihat utuh; 6 slot lain menunggu fitur Tambah Gedung.
+   Gedung belakang lebih tinggi dari gedung samping. */
 function dataAwal(){
   const gedung = [{ slot:1, nama:'KANTOR', link:'https://t.me/virtual_office_id_bot',
                     warna:0x3b82f6, atap:0x1d4ed8, tinggi:10 }];
@@ -202,7 +206,7 @@ function dataAwal(){
   for (const slot of [0,2,3,4,8]){
     const [warna,atap] = PALET[huruf % PALET.length];
     gedung.push({ slot, nama:namaKosong(huruf), link:'', warna, atap,
-                  tinggi: slot < 4 ? 9 : 6.5 });
+                  tinggi: slot < 4 ? 9.5 : 6 });
     huruf++;
   }
   return { pemilikId:null, hurufBerikut:huruf, gedung };
@@ -305,9 +309,9 @@ document.getElementById('layar').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 110, 210);
+scene.fog = new THREE.Fog(0x87ceeb, 150, 280);
 
-const camera = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 72 : 58, innerWidth/innerHeight, 0.1, 300);
+const camera = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 80 : 58, innerWidth/innerHeight, 0.1, 300);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x66bb66, 0.95));
 const matahari = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -335,13 +339,13 @@ const tanah = new THREE.Mesh(new THREE.PlaneGeometry(170,170), bahan(0x3fbf5f));
 tanah.rotation.x = -Math.PI/2; tanah.receiveShadow = true;
 scene.add(tanah);
 // Halaman taman di tengah huruf U (rumput lebih terang)
-bidang(40, 52, 0, 4, 0x6ee787, 0.02);
+bidang(42, 60, 0, 8, 0x6ee787, 0.02);
 // Jalan setapak: keliling depan gedung + salib di tengah taman
-bidang(46, 3.2, 0, -15.9, 0xe7ddc4, 0.04);          // depan deretan belakang
-bidang(3.2, 50, -20.5, 8, 0xe7ddc4, 0.04);          // depan deretan kiri
-bidang(3.2, 50,  20.5, 8, 0xe7ddc4, 0.04);          // depan deretan kanan
-bidang(4, 54, 0, 8, 0xf0e6cc, 0.05);                // jalan tengah ke gerbang
-bidang(38, 3.6, 0, 8, 0xf0e6cc, 0.05);              // jalan melintang taman
+bidang(50, 3.2, 0, -17.8, 0xe7ddc4, 0.04);          // depan deretan belakang
+bidang(3.2, 62, -21, 11, 0xe7ddc4, 0.04);           // depan deretan kiri
+bidang(3.2, 62,  21, 11, 0xe7ddc4, 0.04);           // depan deretan kanan
+bidang(4, 64, 0, 12, 0xf0e6cc, 0.05);               // jalan tengah ke gerbang
+bidang(40, 3.6, 0, 12, 0xf0e6cc, 0.05);             // jalan melintang taman
 
 /* ---------- Pohon, lampu, bangku, bunga, air mancur, gerbang ---------- */
 function pohon(x,z,skala=1){
@@ -448,8 +452,8 @@ function buatGedung(g){
   const papan = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: teksturPapan(g.nama, g.atap), transparent:true })
   );
-  papan.scale.set(12, 2.63, 1);
-  papan.position.set(0, g.tinggi + 1.9, 0);
+  papan.scale.set(11, 2.41, 1);
+  papan.position.set(0, g.tinggi + 1.8, 0);
   papan.raycast = () => {};   // ketukan ditangani kotak sentuh di bawah
   grup.add(papan);
 
@@ -461,7 +465,7 @@ function buatGedung(g){
   lubang.position.set(0, 0.1, 0.78); pin.add(lubang);
   const ujung = new THREE.Mesh(new THREE.ConeGeometry(0.72,1.7,16), bahan(0x2563eb));
   ujung.rotation.x = Math.PI; ujung.position.y = -1.25; ujung.castShadow = true; pin.add(ujung);
-  pin.position.set(0, g.tinggi + 5.2, 0);
+  pin.position.set(0, g.tinggi + 4.9, 0);
   pin.userData = { yAwal: pin.position.y, fase: Math.random()*Math.PI*2 };
   pin.visible = !!g.link;
   grup.add(pin); penanda.push(pin);
@@ -494,7 +498,7 @@ for (const g of data.gedung) buatGedung(g);
     new THREE.MeshBasicMaterial({ map: teksturPapan('KotaKU', 0x1d4ed8), transparent:true }));
   papan.position.set(0, 5.6, 0);
   g.add(papan);
-  g.position.set(0, 0, 35);
+  g.position.set(0, 0, 44);
   scene.add(g);
 }
 
@@ -507,7 +511,7 @@ function tambahGedung(){
   const huruf = data.hurufBerikut++;
   const [warna,atap] = PALET[huruf % PALET.length];
   const g = { slot, nama:namaKosong(huruf), link:'', warna, atap,
-              tinggi: slot < 4 ? 9 : 6.5 };
+              tinggi: slot < 4 ? 9.5 : 6 };
   data.gedung.push(g);
   buatGedung(g);
   simpanData();
@@ -588,12 +592,12 @@ for (const [anggota, porosY] of [[kakiKiri,0.95],[kakiKanan,0.95],[lenganKiri,2.
   anggota.position.y = porosY;
 }
 avatar.add(kakiKiri,kakiKanan,badan,lenganKiri,lenganKanan,kepala,rambut);
-avatar.position.set(0, 0, 12);   // mulai di taman, dekat gerbang
+avatar.position.set(0, 0, 15);   // mulai di taman, dekat gerbang
 avatar.rotation.y = Math.PI;     // menghadap deretan gedung belakang
 scene.add(avatar);
 
 /* ---------- Kontrol: ketuk untuk jalan + keyboard ---------- */
-const BATAS = { x:34, zMin:-32, zMaks:40 };
+const BATAS = { x:34, zMin:-34, zMaks:48 };
 let tujuanJalan = null;
 let waktuMacet = 0;
 
@@ -688,7 +692,7 @@ function tabrakan(x, z){
 const KECEPATAN = 10.5;
 let ayun = 0, sedangJalan = false;
 let sudutKamera = 0, sudutKameraTarget = 0;
-let kemiringanKamera = 0.98, kemiringanTarget = 0.98;
+let kemiringanKamera = 0.82, kemiringanTarget = 0.82;
 function perbaruiAvatar(dt){
   let dx = 0, dz = 0;
   const majuX = -Math.sin(sudutKamera), majuZ = -Math.cos(sudutKamera);
@@ -746,8 +750,8 @@ function perbaruiAvatar(dt){
    - geser satu jari      = putar kamera mengelilingi avatar
    - cubit dua jari       = zoom in/out
    - roda mouse (desktop) = zoom in/out */
-const ZOOM_MIN = 0.45, ZOOM_MAKS = 2.6;
-let skalaZoom = 2.1, skalaZoomTarget = 2.1;
+const ZOOM_MIN = 0.45, ZOOM_MAKS = 2.9;
+let skalaZoom = 2.55, skalaZoomTarget = 2.55;
 const jepitZoom = v => THREE.MathUtils.clamp(v, ZOOM_MIN, ZOOM_MAKS);
 const KEMIRINGAN_MIN = 0.35, KEMIRINGAN_MAKS = 1.35;
 
@@ -860,7 +864,7 @@ addEventListener('touchcancel', lepasSentuh, { passive:true });
 /* ---------- Putaran utama ---------- */
 const jam = new THREE.Clock();
 const targetKamera = new THREE.Vector3();
-const titikFokus = new THREE.Vector3(0, 0, 12);
+const titikFokus = new THREE.Vector3(0, 0, 15);
 function putar(){
   requestAnimationFrame(putar);
   const dt = Math.min(jam.getDelta(), 0.1);
@@ -906,7 +910,7 @@ setTimeout(() => document.getElementById('pembuka').classList.add('hilang'), 600
 
 function sesuaikanUkuran(){
   camera.aspect = innerWidth/innerHeight;
-  camera.fov = innerWidth < innerHeight ? 72 : 58;
+  camera.fov = innerWidth < innerHeight ? 80 : 58;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 }
@@ -915,7 +919,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', sesuaikanUk
 if (tg && tg.onEvent) { try { tg.onEvent('viewportChanged', sesuaikanUkuran); } catch(e){} }
 
 /* Pegangan untuk uji otomatis (tidak mengganggu pemakaian biasa) */
-window.__kotaku = { versi:'v3', avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
+window.__kotaku = { versi:'v4', avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
   get gedung(){ return data.gedung; },
   get data(){ return data; },
   get mode(){ return mode; },
