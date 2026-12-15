@@ -1,67 +1,80 @@
 # KotaKU
 
-Kota kecil 3D yang bisa dijelajahi avatar, dibuka lewat bot Telegram (Mini App).
-Bangunan yang sudah terhubung membuka link aplikasi lain saat diketuk.
-Tahap pertama, 15 Des 2026. Keputusan Martin malam 15 Des 2026: sementara
-**hanya KANTOR yang terhubung** (Virtual Office); bangunan lain tetap ada
-di kota dengan papan namanya, tapi belum membuka aplikasi apa pun —
-kartunya bertuliskan "Segera hadir", tanpa penanda biru dan tanpa tombol Masuk.
+Template kota promosi usaha, dibuka lewat bot Telegram (Mini App).
+Pemilik membagikan **satu link kota**; pengunjung masuk kota, klik gedung
+usaha, dan langsung sampai ke halaman/etalase usaha pemilik. Seperti
+template Virtual Office, tapi bentuknya kota kecil 3D.
+Konsep Martin, 15 Des 2026 malam.
 
 Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
-Kontrol: ketuk tanah/jalan untuk berjalan ke titik itu, geser satu jari untuk memutar kamera mengelilingi avatar (ala Virtual Office), cubit dua jari atau roda mouse untuk zoom in/out. Di keyboard WASD/panah tetap bisa, relatif arah kamera.
-Ketuk bangunan, atau dekati pintunya. Bangunan berpenanda biru bisa dimasuki:
-tekan **Masuk** untuk membuka link-nya. Bangunan tanpa penanda belum terhubung.
 
-## Bangunan tahap pertama
+## Isi kota
 
-| Bangunan | Status |
-|---|---|
-| KANTOR | Terhubung — Virtual Office Shelby Group, https://t.me/virtual_office_id_bot |
-| PERPUSTAKAAN | Segera hadir (belum terhubung) |
-| LAMARKU | Segera hadir (belum terhubung) |
-| EDITOR KLIP | Segera hadir (belum terhubung) |
-| WARUNG | Segera hadir (belum terhubung) |
-| TOKO | Segera hadir (belum terhubung) |
-| MASJID | Segera hadir (belum terhubung) |
-| KEUANGAN | Segera hadir (belum terhubung) |
+- Tata letak **huruf U**: deretan gedung mengelilingi tiga sisi
+  (belakang 4, kiri, kanan), **halaman taman di tengah** (rumput, air
+  mancur, pohon, jalan setapak, bangku, lampu taman, petak bunga),
+  gerbang KotaKU di sisi terbuka. Avatar mulai di taman dekat gerbang.
+- **Satu gedung contoh terhubung**: KANTOR → Virtual Office
+  (https://t.me/virtual_office_id_bot), berpenanda biru melayang.
+- Sisanya **gedung kosong siap edit**: Toko A, Gedung B, Toko C, dst.
+  Tanpa nama aplikasi siapa pun. Papan nama menampilkan nama gedung
+  saat ini.
+- Total 12 slot gedung mengelilingi U; 8 terisi di awal, 4 slot kosong
+  menunggu fitur **Tambah Gedung**. Bila slot habis, kota dinyatakan penuh.
 
-## Menambah bangunan baru
+## Pemilik dan pengunjung
 
-Semua bangunan diatur dari satu daftar data `BANGUNAN` di bagian atas
-`<script>` dalam `index.html`. Tambahkan satu baris:
+- **Hanya pemilik yang bisa mengedit.** Di Telegram, pemilik dikenali
+  dari id akun Telegram yang membuka Mini App. Kota yang belum ada
+  pemiliknya menampilkan tombol **Klaim sebagai Pemilik**; pengunjung
+  pertama yang mengklaim menjadi pemilik (tersimpan).
+- Pemilik klik gedung → **menu edit langsung muncul**: ubah nama
+  gedung, isi/ubah link yang terhubung, **Simpan**. Tombol **Buka Link**
+  untuk menguji link dari menu edit. Papan nama dan penanda biru
+  langsung berubah mengikuti editan.
+- Pemilik juga punya tombol **＋ Tambah Gedung**: gedung kosong baru
+  muncul di slot kosong berikutnya (nama otomatis Toko/Gedung + huruf
+  berikutnya) dan menu editnya langsung terbuka.
+- **Pengunjung** klik gedung yang sudah berlink → linknya **langsung
+  terbuka**, tanpa kartu perantara. Klik gedung kosong → keterangan
+  singkat bahwa gedung masih kosong/belum terhubung. Pengunjung tidak
+  melihat menu edit dan tombol tambah gedung.
+- Penanda biru melayang hanya ada di gedung yang sudah berlink.
+- Di luar Telegram (browser biasa) kota terbuka dalam **mode pemilik
+  untuk pengujian**, karena tidak ada akun Telegram yang bisa dikenali.
 
-```js
-{ nama:'SEKOLAH', ket:'Keterangan singkat', warna:0xef4444, atap:0x991b1b,
-  x:-27, z:-24, lebar:11, tinggi:7, link:'https://t.me/nama_bot' },
-```
+## Penyimpanan — batas jujur tahap ini
 
-- `nama` — tulisan di papan nama (huruf besar terbaca paling jelas)
-- `warna` / `atap` — warna dinding dan atap (format heksadesimal `0xRRGGBB`)
-- `x, z` — posisi. Jalan utama membentang kiri–kanan di `z=0`, jalan tegak di
-  `x=0`. Baris bangunan sekarang: atas `z=-13`, bawah `z=13`, di
-  `x = -27, -11, 11, 27`. Baris berikutnya bisa di `z=-24` / `z=24`
-  (pintu otomatis menghadap jalan utama selama `z` negatif/positif).
-  Jaga jarak antar bangunan minimal lebar bangunan + 4 supaya avatar bisa lewat.
-- `lebar`, `tinggi` — ukuran bangunan. Kedalaman semua bangunan 9.
-- `link` — alamat yang dibuka. Link `t.me/...` dibuka lewat
-  `Telegram.WebApp.openTelegramLink` bila di dalam Telegram, selain itu tab baru.
-  **Link kosong `link:''` = bangunan belum terhubung**: tidak ada penanda biru,
-  kartu bertuliskan "Segera hadir", tanpa tombol Masuk. Untuk mengaktifkan
-  bangunan yang sudah ada, cukup isi `link`-nya di daftar `BANGUNAN`.
-- `kubah:true` (opsional) — menambah kubah dan menara seperti MASJID.
+Data gedung (nama, link, gedung tambahan, pemilik) tersimpan di
+**localStorage perangkat pemilik** dan tetap ada saat kota dibuka lagi
+di perangkat yang sama.
 
-Pohon, lampu jalan, papan nama, penanda biru (hanya bangunan berlink), dan tabrakan avatar dibuat
-otomatis mengikuti daftar ini. Tidak ada data pribadi di aplikasi ini.
+Artinya: **editan baru tersimpan di perangkat pemilik saja.**
+Pengunjung yang membuka kota dari perangkat lain **belum melihat
+editan** (mereka melihat kota awal) sampai ada server bersama.
+Tahap berikutnya: pindahkan data ke server bersama dengan pola
+Supabase seperti Virtual Office, supaya satu kota yang dibagikan
+benar-benar sama untuk semua pengunjung. Jangan mengklaim editan
+sudah terlihat semua orang sebelum tahap itu selesai.
 
-## Memasang ke bot Telegram nanti
+## Kontrol
 
-1. Buat bot baru lewat **@BotFather** (`/newbot`), simpan tokennya dengan aman
-   (jangan kirim token di chat biasa).
-2. Terbitkan `index.html` ini ke hosting HTTPS (mis. GitHub Pages seperti
-   aplikasi lain), dapatkan URL-nya.
-3. Di BotFather: `/mybots` → pilih bot → **Bot Settings** → **Menu Button** →
-   isi URL KotaKU dan teks tombol, mis. `🏙️ KotaKU`.
-4. Buka bot, tekan tombol menu — kota terbuka sebagai Mini App.
-   Aplikasi sudah memanggil `Telegram.WebApp.ready()` dan `expand()` sendiri.
+- Ketuk tanah/taman: avatar berjalan ke titik itu (cincin biru penanda).
+- Ketuk gedung: pemilik membuka menu edit; pengunjung membuka link.
+- Geser satu jari: memutar kamera mengelilingi avatar (ala Virtual Office).
+- Cubit dua jari / roda mouse: zoom in/out.
+- Keyboard WASD/panah tetap bisa di desktop, relatif arah kamera.
+- Avatar tidak menembus gedung dan air mancur; bila tujuan terhalang,
+  avatar bergeser menyusuri dinding sebisanya lalu berhenti
+  (belum ada pencarian jalan memutar).
 
-Belum diterbitkan ke mana pun; tahap pertama untuk ditunjukkan dulu.
+## Bot Telegram
+
+Bot **@kotaku_id_bot** sudah dibuat dan tombol menunya diarahkan ke
+KotaKU yang terbit di https://shelby318.github.io/kotaku/
+(repo https://github.com/shelby318/kotaku). Revisi di folder ini belum
+diterbitkan sampai diverifikasi; menerbitkan = mengganti `index.html`
+dan `README.md` di repo itu. Token bot tidak ditulis di mana pun di
+folder ini.
+
+Tidak ada data pribadi di aplikasi ini.
