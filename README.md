@@ -10,27 +10,39 @@ Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
 
 ## Isi kota
 
-- Tata letak **huruf U**: deretan gedung mengelilingi tiga sisi
-  (belakang 4, kiri, kanan) dengan **jarak antar gedung 16 satuan
-  (celah 6)** supaya tidak saling menutupi, **halaman taman di tengah**
-  (rumput, air mancur, pohon, jalan setapak, bangku, lampu taman,
-  petak bunga), gerbang KotaKU di sisi terbuka. Avatar mulai di taman.
-  Tampilan awal cukup jauh untuk melihat seluruh deretan belakang;
-  papan nama gedung samping terbaca setelah kamera diputar.
+- Tata letak **huruf U** ringkas yang melebar ke depan: deretan
+  belakang 4 gedung, deretan samping menjauh dari tengah makin ke
+  depan, **halaman taman di tengah** (rumput, air mancur, pohon,
+  jalan setapak, bangku, lampu taman, petak bunga), gerbang KotaKU
+  di sisi terbuka. Avatar mulai di taman.
+- **Papan nama billboard** melayang di atas atap tiap gedung, selalu
+  menghadap kamera. Dari tampilan awal layar portrait **semua papan
+  nama gedung awal terlihat dan terbaca**, termasuk Toko A dan
+  Toko C yang sebelumnya terhalang gedung samping (laporan Martin
+  15 Des 2026 malam). Gedung belakang lebih tinggi dari gedung
+  samping untuk alasan yang sama.
+- Penanda versi **v3** tampil kecil di header, supaya mudah
+  memastikan versi terbaru yang terbuka (bukan cache lama).
 - **Satu gedung contoh terhubung**: KANTOR → Virtual Office
   (https://t.me/virtual_office_id_bot), berpenanda biru melayang.
 - Sisanya **gedung kosong siap edit**: Toko A, Gedung B, Toko C, dst.
   Tanpa nama aplikasi siapa pun. Papan nama menampilkan nama gedung
   saat ini.
-- Total 12 slot gedung mengelilingi U; 8 terisi di awal, 4 slot kosong
+- Total 12 slot gedung mengelilingi U; **6 terisi di awal**
+  (KANTOR, Toko A, Gedung B, Toko C, Gedung D, Toko E), 6 slot kosong
   menunggu fitur **Tambah Gedung**. Bila slot habis, kota dinyatakan penuh.
+  Data lama yang belum pernah diedit pemilik otomatis diganti tata
+  letak awal terbaru (kepemilikan dipertahankan); data yang sudah
+  diedit tidak disentuh.
 
 ## Pemilik dan pengunjung
 
 - **Hanya pemilik yang bisa mengedit.** Di Telegram, pemilik dikenali
   dari id akun Telegram yang membuka Mini App. Kota yang belum ada
   pemiliknya menampilkan tombol **Klaim sebagai Pemilik**; pengunjung
-  pertama yang mengklaim menjadi pemilik (tersimpan).
+  pertama yang mengklaim menjadi pemilik (tersimpan). Sebelum klaim,
+  mengetuk gedung memunculkan arahan klaim dan banner klaim berdenyut,
+  bukan diam saja.
 - Pemilik klik gedung → **menu edit langsung muncul**: ubah nama
   gedung, isi/ubah link yang terhubung, **Simpan**. Tombol **Buka Link**
   untuk menguji link dari menu edit. Papan nama dan penanda biru
@@ -64,11 +76,21 @@ sudah terlihat semua orang sebelum tahap itu selesai.
 
 - Ketuk tanah/taman: avatar berjalan ke titik itu (cincin biru penanda).
 - Ketuk gedung: pemilik membuka menu edit; pengunjung membuka link.
-  Ambang ketuk dilonggarkan untuk jari sungguhan (geser sampai 24px,
-  durasi sampai 1,5 detik, posisi jari mendarat yang dipakai), dan tiap
-  gedung punya kotak sentuh tak terlihat sedikit lebih besar dari
-  bangunannya — perbaikan laporan Martin 15 Des 2026 malam bahwa
-  gedung tidak bisa diklik di HP.
+  Gedung yang diketuk **berdenyut** dan toast menyebut namanya,
+  supaya jelas ketukan diterima. Perbaikan laporan Martin
+  15 Des 2026 malam ("gedung ga bisa di klik", dua kali):
+  - **Batas durasi ketuk dihapus.** Di HP yang render-nya berat,
+    selisih waktu jari turun–lepas bisa melewati batas lama
+    (1,5 detik) walau ketukan terasa singkat, sehingga ketukan
+    gugur diam-diam. Ketuk sekarang = tekan + lepas tanpa geser,
+    berapa pun lamanya.
+  - **Klik sintetis sesudah ketukan tidak lagi menutup menu edit**
+    yang baru dibuka ketukan itu sendiri.
+  - Handler gestur dipasang di **window** (bukan hanya canvas)
+    dengan cadangan `touchstart/touchend`, raycast dari posisi
+    jari mendarat **dan** lepas, kotak sentuh gedung diperbesar,
+    dan `disableVerticalSwipes` Telegram diaktifkan supaya gestur
+    tidak dianggap geser-tutup Mini App.
 - Geser satu jari: memutar kamera mengelilingi avatar (ala Virtual Office).
 - Cubit dua jari / roda mouse: zoom in/out.
 - Keyboard WASD/panah tetap bisa di desktop, relatif arah kamera.

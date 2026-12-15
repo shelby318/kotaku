@@ -10,6 +10,7 @@
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{width:100%;height:100%;overflow:hidden;background:#87ceeb;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
   #layar{position:fixed;inset:0}
+  #layar canvas{width:100%!important;height:100%!important}
   canvas{display:block;touch-action:none}
 
   /* Header kecil di atas */
@@ -18,6 +19,8 @@
     box-shadow:0 4px 16px rgba(15,35,75,.18);pointer-events:none;z-index:10;white-space:nowrap}
   #header h1{font-size:20px;line-height:1.1;color:#1e3a8a;letter-spacing:.5px}
   #header p{font-size:11px;color:#475569;margin-top:2px}
+  #versi{display:inline-block;vertical-align:super;font-size:10px;font-weight:800;
+    background:#2563eb;color:#fff;border-radius:999px;padding:1px 7px;margin-left:2px}
 
   /* Lencana mode pemilik/pengunjung */
   #mode{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:10;
@@ -47,6 +50,9 @@
   #klaim button{background:#2563eb;color:#fff;border:0;border-radius:999px;
     padding:12px 24px;font-size:15px;font-weight:800;cursor:pointer;width:100%}
   #klaim button:active{background:#1d4ed8}
+  #klaim.denyut{animation:denyutKlaim .45s ease 3}
+  @keyframes denyutKlaim{0%,100%{transform:translateX(-50%) scale(1)}
+    50%{transform:translateX(-50%) scale(1.07);box-shadow:0 0 0 6px rgba(37,99,235,.45)}}
 
   /* Menu edit gedung (khusus pemilik) */
   #editLatar{position:fixed;inset:0;background:rgba(15,35,75,.45);z-index:15;
@@ -86,7 +92,7 @@
 <div id="layar"></div>
 
 <div id="header">
-  <h1>🏙️ KotaKU</h1>
+  <h1>🏙️ KotaKU <span id="versi">v3</span></h1>
   <p>Ketuk untuk jalan • Geser putar kamera • Cubit zoom</p>
 </div>
 <div id="mode"></div>
@@ -116,8 +122,19 @@
 
 <div id="pembuka">
   <h1>🏙️ KotaKU</h1>
-  <p>Kota kecilmu sedang dibangun…</p>
+  <p>Kota kecilmu sedang dibangun… (v3)</p>
 </div>
+<script>
+  // Pengaman: layar pembuka tidak boleh menelan sentuhan selamanya
+  // bila modul 3D lambat/gagal dimuat.
+  setTimeout(function(){
+    var p = document.getElementById('pembuka');
+    if (p) p.classList.add('hilang');
+  }, 4000);
+  document.getElementById('pembuka').addEventListener('pointerdown', function(){
+    this.classList.add('hilang');
+  });
+</script>
 
 <script type="module">
 import * as THREE from 'three';
@@ -146,19 +163,24 @@ import * as THREE from 'three';
 
 /* Slot posisi gedung mengelilingi huruf U.
    hadap = arah pintu menghadap taman (putaran Y grup gedung;
-   pintu lokal ada di sisi +z). */
+   pintu lokal ada di sisi +z).
+   Tata letak ringkas + melebar ke depan (trapezoid): deretan
+   belakang tidak terlalu lebar dan deretan samping menjauh
+   dari tengah makin ke depan, supaya dari kamera awal layar
+   portrait tidak ada gedung menutupi papan nama gedung lain
+   (laporan Martin: Toko A dan Toko C terhalang). */
 const SLOT = [
-  // Deretan belakang (menghadap taman, +z) — jarak 16, celah 6 antar gedung
-  { x:-24, z:-24, hadap:0 }, { x:-8, z:-24, hadap:0 },
-  { x:  8, z:-24, hadap:0 }, { x:24, z:-24, hadap:0 },
-  // Deretan kiri (menghadap taman, +x)
-  { x:-30, z:-14, hadap: Math.PI/2 }, { x:-30, z:2,  hadap: Math.PI/2 },
-  { x:-30, z: 18, hadap: Math.PI/2 }, { x:-30, z:34, hadap: Math.PI/2 },
-  // Deretan kanan (menghadap taman, -x)
-  { x: 30, z:-14, hadap:-Math.PI/2 }, { x: 30, z:2,  hadap:-Math.PI/2 },
-  { x: 30, z: 18, hadap:-Math.PI/2 }, { x: 30, z:34, hadap:-Math.PI/2 },
+  // Deretan belakang (menghadap taman, +z) — jarak 13, celah 4
+  { x:-19.5, z:-21, hadap:0 }, { x:-6.5, z:-21, hadap:0 },
+  { x:  6.5, z:-21, hadap:0 }, { x:19.5, z:-21, hadap:0 },
+  // Deretan kiri (menghadap taman, +x), melebar ke depan
+  { x:-23.5, z:-9, hadap: Math.PI/2 }, { x:-25,   z:5,  hadap: Math.PI/2 },
+  { x:-26.5, z:19, hadap: Math.PI/2 }, { x:-28,   z:33, hadap: Math.PI/2 },
+  // Deretan kanan (menghadap taman, -x), melebar ke depan
+  { x: 23.5, z:-9, hadap:-Math.PI/2 }, { x: 25,   z:5,  hadap:-Math.PI/2 },
+  { x: 26.5, z:19, hadap:-Math.PI/2 }, { x: 28,   z:33, hadap:-Math.PI/2 },
 ];
-const LEBAR_GEDUNG = 10, KEDALAMAN = 8;
+const LEBAR_GEDUNG = 9, KEDALAMAN = 7.5;
 const PALET = [ // [dinding, atap] bergilir untuk gedung kosong
   [0xf97316,0xc2410c],[0x8b5cf6,0x5b21b6],[0xfacc15,0xca8a04],
   [0x22c55e,0x15803d],[0xec4899,0xbe185d],[0x14b8a6,0x0f766e],
@@ -167,16 +189,20 @@ const PALET = [ // [dinding, atap] bergilir untuk gedung kosong
 const namaKosong = i => (i % 2 === 0 ? 'Toko ' : 'Gedung ') + String.fromCharCode(65 + i);
 
 /* Gedung awal: satu contoh terhubung, sisanya kosong siap edit.
-   slotTerisi = slot yang langsung ada gedungnya; slot lain
-   menunggu fitur Tambah Gedung. */
+   Hanya 6 gedung terisi di awal (deretan belakang penuh +
+   sepasang gedung samping paling belakang) supaya dari kamera
+   awal layar portrait SEMUA papan nama terlihat dan terbaca;
+   6 slot lain menunggu fitur Tambah Gedung.
+   Gedung belakang lebih tinggi dari gedung samping supaya
+   papan namanya tidak tertutup. */
 function dataAwal(){
   const gedung = [{ slot:1, nama:'KANTOR', link:'https://t.me/virtual_office_id_bot',
-                    warna:0x3b82f6, atap:0x1d4ed8, tinggi:8 }];
+                    warna:0x3b82f6, atap:0x1d4ed8, tinggi:10 }];
   let huruf = 0;
-  for (const slot of [0,2,3,4,5,8,9]){
+  for (const slot of [0,2,3,4,8]){
     const [warna,atap] = PALET[huruf % PALET.length];
     gedung.push({ slot, nama:namaKosong(huruf), link:'', warna, atap,
-                  tinggi:6 + (huruf % 3) });
+                  tinggi: slot < 4 ? 9 : 6.5 });
     huruf++;
   }
   return { pemilikId:null, hurufBerikut:huruf, gedung };
@@ -188,8 +214,20 @@ let data = dataAwal();
 try {
   const tersimpan = JSON.parse(localStorage.getItem(KUNCI_SIMPAN) || 'null');
   if (tersimpan && Array.isArray(tersimpan.gedung) && tersimpan.gedung.length &&
-      tersimpan.gedung.every(g => SLOT[g.slot] && typeof g.nama === 'string'))
-    data = tersimpan;
+      tersimpan.gedung.every(g => SLOT[g.slot] && typeof g.nama === 'string')){
+    // Data lama yang belum pernah diedit pemilik (semua nama/link
+    // masih bawaan) diganti tata letak awal terbaru, kepemilikan
+    // dipertahankan. Data yang sudah diedit tidak disentuh.
+    const namaBawaan = new Set(['KANTOR']);
+    for (let i=0;i<12;i++) namaBawaan.add(namaKosong(i));
+    const belumDiedit = tersimpan.gedung.every(g =>
+      namaBawaan.has(g.nama) &&
+      (!g.link || g.link === 'https://t.me/virtual_office_id_bot'));
+    if (belumDiedit){
+      data = dataAwal();
+      data.pemilikId = tersimpan.pemilikId || null;
+    } else data = tersimpan;
+  }
 } catch(e){}
 function simpanData(){
   try {
@@ -202,7 +240,11 @@ function simpanData(){
 
 /* ---------- Telegram Mini App + kepemilikan ---------- */
 const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
+if (tg) { try {
+  tg.ready(); tg.expand();
+  // Cegah gestur geser di dalam kota dianggap geser-tutup Mini App.
+  if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+} catch(e){} }
 const idTelegram = tg && tg.initDataUnsafe && tg.initDataUnsafe.user
   ? tg.initDataUnsafe.user.id : null;
 
@@ -265,7 +307,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
 scene.fog = new THREE.Fog(0x87ceeb, 110, 210);
 
-const camera = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 68 : 58, innerWidth/innerHeight, 0.1, 300);
+const camera = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 72 : 58, innerWidth/innerHeight, 0.1, 300);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x66bb66, 0.95));
 const matahari = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -293,13 +335,13 @@ const tanah = new THREE.Mesh(new THREE.PlaneGeometry(170,170), bahan(0x3fbf5f));
 tanah.rotation.x = -Math.PI/2; tanah.receiveShadow = true;
 scene.add(tanah);
 // Halaman taman di tengah huruf U (rumput lebih terang)
-bidang(46, 58, 0, 6, 0x6ee787, 0.02);
+bidang(40, 52, 0, 4, 0x6ee787, 0.02);
 // Jalan setapak: keliling depan gedung + salib di tengah taman
-bidang(52, 3.2, 0, -18.4, 0xe7ddc4, 0.04);          // depan deretan belakang
-bidang(3.2, 56, -24.4, 10, 0xe7ddc4, 0.04);         // depan deretan kiri
-bidang(3.2, 56,  24.4, 10, 0xe7ddc4, 0.04);         // depan deretan kanan
-bidang(4, 60, 0, 10, 0xf0e6cc, 0.05);               // jalan tengah ke gerbang
-bidang(44, 3.6, 0, 10, 0xf0e6cc, 0.05);             // jalan melintang taman
+bidang(46, 3.2, 0, -15.9, 0xe7ddc4, 0.04);          // depan deretan belakang
+bidang(3.2, 50, -20.5, 8, 0xe7ddc4, 0.04);          // depan deretan kiri
+bidang(3.2, 50,  20.5, 8, 0xe7ddc4, 0.04);          // depan deretan kanan
+bidang(4, 54, 0, 8, 0xf0e6cc, 0.05);                // jalan tengah ke gerbang
+bidang(38, 3.6, 0, 8, 0xf0e6cc, 0.05);              // jalan melintang taman
 
 /* ---------- Pohon, lampu, bangku, bunga, air mancur, gerbang ---------- */
 function pohon(x,z,skala=1){
@@ -311,8 +353,8 @@ function pohon(x,z,skala=1){
   g.position.set(x,0,z); g.scale.setScalar(skala);
   scene.add(g);
 }
-[[-18,-13],[18,-13],[-18,3],[18,3],[-18,19],[18,19],[-10,29],[10,29],
- [-40,-22],[40,-22],[-40,36],[40,36],[-16,-34],[16,-34]
+[[-15,-11],[15,-11],[-15,2],[15,2],[-15,16],[15,16],[-9,26],[9,26],
+ [-36,-20],[36,-20],[-36,34],[36,34],[-14,-31],[14,-31]
 ].forEach(([x,z],i)=>pohon(x,z, 0.9 + (i%3)*0.18));
 
 function lampu(x,z){
@@ -324,7 +366,7 @@ function lampu(x,z){
   bola.position.y = 3.7; g.add(bola);
   g.position.set(x,0,z); scene.add(g);
 }
-[[-22.5,-16],[22.5,-16],[-22.5,8],[22.5,8],[-22.5,28],[22.5,28],[-3.2,24],[3.2,24]]
+[[-19,-14],[19,-14],[-19,6],[19,6],[-19,24],[19,24],[-3.2,21],[3.2,21]]
   .forEach(([x,z])=>lampu(x,z));
 
 function bangku(x,z,putar){
@@ -336,12 +378,12 @@ function bangku(x,z,putar){
   g.position.set(x,0,z); g.rotation.y = putar;
   scene.add(g);
 }
-bangku(-6,-8, Math.PI/2); bangku(6,-8, -Math.PI/2);
-bangku(-6,16, Math.PI/2); bangku(6,16, -Math.PI/2);
+bangku(-6,-1, Math.PI/2); bangku(6,-1, -Math.PI/2);
+bangku(-6,14, Math.PI/2); bangku(6,14, -Math.PI/2);
 
 // Petak bunga warna-warni di taman
 const warnaBunga = [0xef4444,0xfacc15,0xec4899,0xffffff,0xf97316];
-for (const [cx,cz] of [[-13,-12],[13,-12],[-13,22],[13,22]]){
+for (const [cx,cz] of [[-11,-10],[11,-10],[-11,19],[11,19]]){
   bidang(5,2.4,cx,cz,0x7c4a21,0.06);
   for (let i=0;i<14;i++){
     const bunga = new THREE.Mesh(new THREE.SphereGeometry(0.22,8,6),
@@ -352,7 +394,7 @@ for (const [cx,cz] of [[-13,-12],[13,-12],[-13,22],[13,22]]){
 }
 
 // Air mancur di tengah taman
-const AIR_MANCUR = { x:0, z:-8, r:3.1 };
+const AIR_MANCUR = { x:0, z:-6, r:3.1 };
 {
   const g = new THREE.Group();
   const bibir = new THREE.Mesh(new THREE.CylinderGeometry(3.1,3.3,0.8,24), bahan(0xd6d3cd));
@@ -400,11 +442,15 @@ function buatGedung(g){
   for (const sx of [-1,1]) for (const sy of [0,1])                                  // jendela
     grup.add(kotak(1.7, 1.7, 0.18, 0xbae6fd, sx*LEBAR_GEDUNG*0.3, 2.4 + sy*2.6, depan + 0.1));
 
-  const papan = new THREE.Mesh(
-    new THREE.PlaneGeometry(Math.min(LEBAR_GEDUNG*0.92, 9.2), 2.0),
-    new THREE.MeshBasicMaterial({ map: teksturPapan(g.nama, g.atap), transparent:true })
+  // Papan nama billboard di atas atap: selalu menghadap kamera,
+  // jadi nama gedung samping pun terbaca dari tampilan awal dan
+  // tidak tertutup gedung lain (laporan Martin: Toko A/C terhalang).
+  const papan = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: teksturPapan(g.nama, g.atap), transparent:true })
   );
-  papan.position.set(0, g.tinggi - 0.4, depan + 0.55);
+  papan.scale.set(12, 2.63, 1);
+  papan.position.set(0, g.tinggi + 1.9, 0);
+  papan.raycast = () => {};   // ketukan ditangani kotak sentuh di bawah
   grup.add(papan);
 
   // Penanda biru melayang — tampil hanya bila gedung sudah berlink
@@ -415,7 +461,7 @@ function buatGedung(g){
   lubang.position.set(0, 0.1, 0.78); pin.add(lubang);
   const ujung = new THREE.Mesh(new THREE.ConeGeometry(0.72,1.7,16), bahan(0x2563eb));
   ujung.rotation.x = Math.PI; ujung.position.y = -1.25; ujung.castShadow = true; pin.add(ujung);
-  pin.position.set(0, g.tinggi + 3.4, 0);
+  pin.position.set(0, g.tinggi + 5.2, 0);
   pin.userData = { yAwal: pin.position.y, fase: Math.random()*Math.PI*2 };
   pin.visible = !!g.link;
   grup.add(pin); penanda.push(pin);
@@ -423,10 +469,10 @@ function buatGedung(g){
   // Kotak sentuh tak terlihat, sedikit lebih besar dari gedung,
   // supaya ketukan jari yang meleset sedikit tetap mengenai gedung.
   const kotakSentuh = new THREE.Mesh(
-    new THREE.BoxGeometry(LEBAR_GEDUNG+2.4, g.tinggi+3.2, KEDALAMAN+2.4),
+    new THREE.BoxGeometry(LEBAR_GEDUNG+3.4, g.tinggi+5.5, KEDALAMAN+3.4),
     new THREE.MeshBasicMaterial({ visible:false })
   );
-  kotakSentuh.position.y = (g.tinggi+3.2)/2;
+  kotakSentuh.position.y = (g.tinggi+5.5)/2;
   grup.add(kotakSentuh);
 
   grup.position.set(slot.x, 0, slot.z);
@@ -448,7 +494,7 @@ for (const g of data.gedung) buatGedung(g);
     new THREE.MeshBasicMaterial({ map: teksturPapan('KotaKU', 0x1d4ed8), transparent:true }));
   papan.position.set(0, 5.6, 0);
   g.add(papan);
-  g.position.set(0, 0, 39);
+  g.position.set(0, 0, 35);
   scene.add(g);
 }
 
@@ -461,7 +507,7 @@ function tambahGedung(){
   const huruf = data.hurufBerikut++;
   const [warna,atap] = PALET[huruf % PALET.length];
   const g = { slot, nama:namaKosong(huruf), link:'', warna, atap,
-              tinggi:6 + (huruf % 3) };
+              tinggi: slot < 4 ? 9 : 6.5 };
   data.gedung.push(g);
   buatGedung(g);
   simpanData();
@@ -477,8 +523,12 @@ const elEditNama = document.getElementById('editNama');
 const elEditLink = document.getElementById('editLink');
 const elEditBuka = document.getElementById('editBuka');
 let gedungEdit = null;
-function bukaEdit(g){
+let editDibukaPada = 0;
+let editTitikBuka = null;
+function bukaEdit(g, x, y){
   gedungEdit = g;
+  editDibukaPada = performance.now();
+  editTitikBuka = (x === undefined) ? null : { x, y };
   elEditNama.value = g.nama;
   elEditLink.value = g.link || '';
   elEditBuka.disabled = !rapikanLink(elEditLink.value);
@@ -510,7 +560,19 @@ elEditBuka.addEventListener('click', () => {
   if (link) bukaLink(link);
 });
 document.getElementById('editTutup').addEventListener('click', tutupEdit);
-elEditLatar.addEventListener('click', e => { if (e.target === elEditLatar) tutupEdit(); });
+/* Klik latar menutup menu, kecuali klik sintetis yang menyusul
+   ketukan pembuka menu itu sendiri: ketukan gedung membuka menu
+   di pointerup, lalu browser mengirim click di titik yang sama
+   yang kini tertutup latar menu — tanpa jeda ini menu langsung
+   tertutup lagi dan ketukan terasa tidak bereaksi. */
+elEditLatar.addEventListener('click', e => {
+  if (e.target !== elEditLatar) return;
+  const sejakBuka = performance.now() - editDibukaPada;
+  const titikSama = editTitikBuka &&
+    Math.hypot(e.clientX - editTitikBuka.x, e.clientY - editTitikBuka.y) < 48;
+  if (sejakBuka < 600 || (titikSama && sejakBuka < 3000)) return;
+  tutupEdit();
+});
 
 /* ---------- Avatar balok ---------- */
 const avatar = new THREE.Group();
@@ -531,7 +593,7 @@ avatar.rotation.y = Math.PI;     // menghadap deretan gedung belakang
 scene.add(avatar);
 
 /* ---------- Kontrol: ketuk untuk jalan + keyboard ---------- */
-const BATAS = { x:40, zMin:-36, zMaks:44 };
+const BATAS = { x:34, zMin:-32, zMaks:40 };
 let tujuanJalan = null;
 let waktuMacet = 0;
 
@@ -571,19 +633,38 @@ addEventListener('keyup', e => tombol[e.key.toLowerCase()] = false);
 /* ---------- Ketuk gedung / tanah ---------- */
 const raycaster = new THREE.Raycaster();
 const bidangTanah = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
-function tanganiKetukan(clientX, clientY){
+function gedungDiTitik(clientX, clientY){
   const rect = renderer.domElement.getBoundingClientRect();
   const titik = new THREE.Vector2(
     ((clientX-rect.left)/rect.width)*2-1, -((clientY-rect.top)/rect.height)*2+1);
   raycaster.setFromCamera(titik, camera);
   const kena = raycaster.intersectObjects(bisaDiketuk, true)[0];
-  if (kena && kena.object.userData.gedung){
-    const g = kena.object.userData.gedung;
-    if (pemilik()) bukaEdit(g);                       // pemilik: menu edit
-    else if (g.link) bukaLink(g.link);                // pengunjung: langsung ke link
+  return kena && kena.object.userData.gedung ? kena.object.userData.gedung : null;
+}
+function tanganiKetukan(xAwal, yAwal, xAkhir, yAkhir){
+  // Coba posisi jari mendarat dan posisi jari lepas; yang mengenai
+  // gedung dipakai, supaya geseran kecil saat mengetuk tidak menggagalkan.
+  const g = gedungDiTitik(xAwal, yAwal) ||
+    (xAkhir !== undefined ? gedungDiTitik(xAkhir, yAkhir) : null);
+  if (g){
+    // Umpan balik visual langsung: gedung berdenyut + toast nama,
+    // supaya jelas ketukan diterima sebelum menu/link terbuka.
+    g.denyutSampai = performance.now() + 420;
+    if (pemilik()){ toast('Mengedit ' + g.nama); bukaEdit(g, xAwal, yAwal); }
+    else if (mode === 'klaim'){
+      toast('Klaim sebagai pemilik dulu untuk mengedit ' + g.nama + '.');
+      elKlaim.classList.remove('denyut');
+      void elKlaim.offsetWidth;   // ulang animasi denyut
+      elKlaim.classList.add('denyut');
+    }
+    else if (g.link){ toast('Membuka ' + g.nama + '…'); bukaLink(g.link); }
     else toast(g.nama + ' masih kosong, belum terhubung.');
     return;
   }
+  const rect = renderer.domElement.getBoundingClientRect();
+  const titik = new THREE.Vector2(
+    ((xAwal-rect.left)/rect.width)*2-1, -((yAwal-rect.top)/rect.height)*2+1);
+  raycaster.setFromCamera(titik, camera);
   const titikTanah = new THREE.Vector3();
   if (raycaster.ray.intersectPlane(bidangTanah, titikTanah))
     jalanKe(titikTanah.x, titikTanah.z);
@@ -607,7 +688,7 @@ function tabrakan(x, z){
 const KECEPATAN = 10.5;
 let ayun = 0, sedangJalan = false;
 let sudutKamera = 0, sudutKameraTarget = 0;
-let kemiringanKamera = 0.88, kemiringanTarget = 0.88;
+let kemiringanKamera = 0.98, kemiringanTarget = 0.98;
 function perbaruiAvatar(dt){
   let dx = 0, dz = 0;
   const majuX = -Math.sin(sudutKamera), majuZ = -Math.cos(sudutKamera);
@@ -666,7 +747,7 @@ function perbaruiAvatar(dt){
    - cubit dua jari       = zoom in/out
    - roda mouse (desktop) = zoom in/out */
 const ZOOM_MIN = 0.45, ZOOM_MAKS = 2.6;
-let skalaZoom = 2.5, skalaZoomTarget = 2.5;
+let skalaZoom = 2.1, skalaZoomTarget = 2.1;
 const jepitZoom = v => THREE.MathUtils.clamp(v, ZOOM_MIN, ZOOM_MAKS);
 const KEMIRINGAN_MIN = 0.35, KEMIRINGAN_MAKS = 1.35;
 
@@ -684,57 +765,97 @@ function jarakDuaJari(){
   return Math.hypot(a.x-b.x, a.y-b.y);
 }
 const AMBANG_GESER = 24;        // px; jari sungguhan sering bergeser belasan px saat mengetuk
-const AMBANG_DURASI_KETUK = 1500; // ms; ketuk santai di HP bisa jauh lebih lama dari 450ms
-renderer.domElement.addEventListener('pointerdown', e => {
-  try { renderer.domElement.setPointerCapture(e.pointerId); } catch(err){}
-  penunjukAktif.set(e.pointerId, { x:e.clientX, y:e.clientY });
+/* TIDAK ada batas durasi ketuk: di HP yang render-nya berat,
+   selisih performance.now() antara jari turun dan lepas bisa
+   melewati 1,5 detik walau ketukan terasa singkat, sehingga
+   ketukan gugur diam-diam (laporan Martin 15 Des 2026 malam,
+   terkonfirmasi di uji headless). Ketuk = tekan + lepas tanpa
+   geser, berapa pun lamanya; tidak ada fitur tekan-lama. */
+
+/* Handler gestur dipasang di window, bukan hanya canvas, supaya
+   ketukan tetap diterima walau ada lapisan DOM di atas canvas
+   atau WebView Telegram mengantar event ke elemen lain.
+   Sentuhan yang mulai di elemen UI (tombol, menu edit, banner
+   klaim) diabaikan di sini; elemen itu menangani sendiri. */
+function mulaiDiUI(e){
+  const t = e.target;
+  return t && t.closest && t.closest('button,input,#editLatar,#klaim,#pembuka');
+}
+function penunjukTurun(id, x, y){
+  penunjukAktif.set(id, { x, y });
   if (penunjukAktif.size === 2){
     cubitAwal = { jarak: jarakDuaJari(), skala: skalaZoomTarget };
     gestur = null;
   } else if (penunjukAktif.size === 1){
-    gestur = { id:e.pointerId, xAwal:e.clientX, yAwal:e.clientY,
-               xLalu:e.clientX, yLalu:e.clientY, t:performance.now(), geser:false };
+    gestur = { id, xAwal:x, yAwal:y, xLalu:x, yLalu:y,
+               t:performance.now(), geser:false };
   }
-});
-renderer.domElement.addEventListener('pointermove', e => {
-  if (!penunjukAktif.has(e.pointerId)) return;
-  penunjukAktif.set(e.pointerId, { x:e.clientX, y:e.clientY });
+}
+function penunjukGerak(id, x, y){
+  if (!penunjukAktif.has(id)) return;
+  penunjukAktif.set(id, { x, y });
   if (cubitAwal && penunjukAktif.size >= 2){
     const jarak = jarakDuaJari();
     if (jarak > 10) skalaZoomTarget = jepitZoom(cubitAwal.skala * cubitAwal.jarak / jarak);
     return;
   }
-  if (!gestur || e.pointerId !== gestur.id) return;
-  const dx = e.clientX - gestur.xLalu, dy = e.clientY - gestur.yLalu;
-  gestur.xLalu = e.clientX; gestur.yLalu = e.clientY;
-  if (Math.hypot(e.clientX-gestur.xAwal, e.clientY-gestur.yAwal) > AMBANG_GESER) gestur.geser = true;
+  if (!gestur || id !== gestur.id) return;
+  const dx = x - gestur.xLalu, dy = y - gestur.yLalu;
+  gestur.xLalu = x; gestur.yLalu = y;
+  if (Math.hypot(x-gestur.xAwal, y-gestur.yAwal) > AMBANG_GESER) gestur.geser = true;
   if (gestur.geser){
     sudutKameraTarget -= dx * 0.0055;
     kemiringanTarget = THREE.MathUtils.clamp(
       kemiringanTarget - dy * 0.0045, KEMIRINGAN_MIN, KEMIRINGAN_MAKS);
   }
-});
-const lepasPenunjuk = e => {
+}
+function penunjukLepas(id, x, y){
   const wasCubit = !!cubitAwal;
-  penunjukAktif.delete(e.pointerId);
+  penunjukAktif.delete(id);
   if (wasCubit && penunjukAktif.size < 2){
     cubitAwal = null;
     abaikanKetukSampai = performance.now() + 350;
     gestur = null;
     return;
   }
-  if (!gestur || e.pointerId !== gestur.id) return;
+  if (!gestur || id !== gestur.id) return;
   const g = gestur; gestur = null;
   if (g.geser) return;
-  if (performance.now() - g.t > AMBANG_DURASI_KETUK) return;
   if (performance.now() < abaikanKetukSampai) return;
-  // Raycast dari posisi jari mendarat, bukan posisi lepas (jari sering
-  // bergeser saat diangkat). pointercancel singkat juga dihitung ketuk,
-  // karena WebView Telegram kadang membatalkan pointer di akhir ketukan.
-  tanganiKetukan(g.xAwal, g.yAwal);
+  // pointercancel singkat juga dihitung ketuk, karena WebView
+  // Telegram kadang membatalkan pointer di akhir ketukan.
+  tanganiKetukan(g.xAwal, g.yAwal, x, y);
+}
+
+let pointerPernah = false;
+addEventListener('pointerdown', e => {
+  pointerPernah = true;
+  if (mulaiDiUI(e)) return;
+  penunjukTurun(e.pointerId, e.clientX, e.clientY);
+});
+addEventListener('pointermove', e => {
+  if (pointerPernah) penunjukGerak(e.pointerId, e.clientX, e.clientY);
+});
+addEventListener('pointerup', e => penunjukLepas(e.pointerId, e.clientX, e.clientY));
+addEventListener('pointercancel', e => penunjukLepas(e.pointerId, e.clientX, e.clientY));
+
+/* Cadangan touch untuk WebView yang tidak mengantar pointer event.
+   Bila pointer event pernah datang, jalur touch diabaikan supaya
+   satu ketukan tidak diproses dua kali. */
+addEventListener('touchstart', e => {
+  if (pointerPernah || mulaiDiUI(e)) return;
+  for (const t of e.changedTouches) penunjukTurun('sentuh'+t.identifier, t.clientX, t.clientY);
+}, { passive:true });
+addEventListener('touchmove', e => {
+  if (pointerPernah) return;
+  for (const t of e.changedTouches) penunjukGerak('sentuh'+t.identifier, t.clientX, t.clientY);
+}, { passive:true });
+const lepasSentuh = e => {
+  if (pointerPernah) return;
+  for (const t of e.changedTouches) penunjukLepas('sentuh'+t.identifier, t.clientX, t.clientY);
 };
-renderer.domElement.addEventListener('pointerup', lepasPenunjuk);
-renderer.domElement.addEventListener('pointercancel', lepasPenunjuk);
+addEventListener('touchend', lepasSentuh, { passive:true });
+addEventListener('touchcancel', lepasSentuh, { passive:true });
 
 /* ---------- Putaran utama ---------- */
 const jam = new THREE.Clock();
@@ -749,6 +870,13 @@ function putar(){
     if (!pin.visible) continue;
     pin.position.y = pin.userData.yAwal + Math.sin(t*2 + pin.userData.fase) * 0.35;
     pin.rotation.y = Math.sin(t*1.4 + pin.userData.fase) * 0.35;
+  }
+  // Denyut gedung yang baru diketuk (umpan balik ketukan diterima)
+  for (const g of data.gedung){
+    if (!g.grup) continue;
+    const sisa = (g.denyutSampai || 0) - performance.now();
+    const s = sisa > 0 ? 1 + 0.07 * Math.sin((420 - sisa) / 420 * Math.PI) : 1;
+    g.grup.scale.set(s, s, s);
   }
   if (penandaTujuan.visible){
     const denyut = 1 + Math.sin(t*6) * 0.18;
@@ -778,7 +906,7 @@ setTimeout(() => document.getElementById('pembuka').classList.add('hilang'), 600
 
 function sesuaikanUkuran(){
   camera.aspect = innerWidth/innerHeight;
-  camera.fov = innerWidth < innerHeight ? 68 : 58;
+  camera.fov = innerWidth < innerHeight ? 72 : 58;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 }
@@ -787,12 +915,12 @@ if (window.visualViewport) visualViewport.addEventListener('resize', sesuaikanUk
 if (tg && tg.onEvent) { try { tg.onEvent('viewportChanged', sesuaikanUkuran); } catch(e){} }
 
 /* Pegangan untuk uji otomatis (tidak mengganggu pemakaian biasa) */
-window.__kotaku = { avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
+window.__kotaku = { versi:'v3', avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
   get gedung(){ return data.gedung; },
   get data(){ return data; },
   get mode(){ return mode; },
   aturMode(m){ mode = m; perbaruiModeUI(); },
-  tambahGedung, bukaEdit, tutupEdit, tabrakan, jalanKe,
+  tambahGedung, bukaEdit, tutupEdit, tabrakan, jalanKe, tanganiKetukan,
   get tujuan(){ return tujuanJalan; },
   get penandaTujuan(){ return penandaTujuan; },
   kamera: { get sudut(){ return sudutKamera; }, get sudutTarget(){ return sudutKameraTarget; },
