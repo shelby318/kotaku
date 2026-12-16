@@ -92,7 +92,7 @@
 <div id="layar"></div>
 
 <div id="header">
-  <h1>🏙️ KotaKU <span id="versi">v9</span></h1>
+  <h1>🏙️ KotaKU <span id="versi">v10</span></h1>
   <p>Ketuk untuk jalan • Geser putar kamera • Cubit zoom</p>
 </div>
 <div id="mode"></div>
@@ -122,7 +122,7 @@
 
 <div id="pembuka">
   <h1>🏙️ KotaKU</h1>
-  <p>Kota kecilmu sedang dibangun… (v9)</p>
+  <p>Kota kecilmu sedang dibangun… (v10)</p>
 </div>
 <script>
   // Pengaman: layar pembuka tidak boleh menelan sentuhan selamanya
@@ -155,6 +155,13 @@ import * as THREE from 'three';
    - Hanya pemilik yang bisa mengedit nama + link gedung
      dan menambah gedung baru. Pengunjung klik gedung
      berlink = langsung membuka linknya.
+
+   Lahan kosong diisi di v10 (Martin 16 Des 2026: kota
+   jangan terlalu polos): kolam cermin, kios kecil, mobil/
+   motor parkir, tugu dan plaza gerbang, papan iklan,
+   pohon, lampu jalan, bangku tambahan — semua hiasan
+   ringan gaya v9, tidak bisa diketuk, tidak menutupi
+   gedung, tidak mengubah perilaku kota.
 
    Tampilan v9 (pilihan Martin 16 Des 2026, contoh 2):
    modern minimalis putih abu kaca hitam — gedung dinding
@@ -727,6 +734,188 @@ for (const g of data.gedung) buatGedung(g);
   scene.add(g);
 }
 
+/* ---------- Pengisi lahan kosong (v10, Martin 16 Des 2026) ----------
+   Kota jangan terlalu polos: lahan depan dekat gerbang dan
+   celah antar gedung diisi kolam cermin, kios kecil, mobil/
+   motor parkir, tugu + plaza gerbang, papan iklan, pohon,
+   lampu jalan, dan bangku tambahan. Semua hiasan geometri
+   sederhana gaya v9 (putih/abu/hitam/kayu gelap/emas, tanpa
+   warna-warni, tanpa nama toko contoh, tanpa teks iklan),
+   ringan di HP. Objek-objek ini TIDAK masuk daftar
+   bisaDiketuk, jadi ketukan gedung/tanah tidak terhalang;
+   posisinya di lahan kosong, tidak menutupi badan/papan nama
+   gedung awal dari kamera awal, tidak di slot gedung masa
+   depan, dan tidak di rute NPC. Perilaku kota tidak berubah. */
+function mobil(x,z,putar,warna){
+  const g = new THREE.Group();
+  g.add(kotak(1.9,0.72,4.4, warna, 0,0.62,0));                    // badan
+  g.add(kotak(1.94,0.14,4.44, HITAM, 0,0.3,0));                   // lis bawah hitam
+  g.add(kotak(1.7,0.62,2.15, 0x22282e, 0,1.26,-0.25));            // kabin kaca gelap
+  g.add(kotak(1.78,0.1,2.3, warna, 0,1.62,-0.25));                // atap
+  g.add(kotak(1.92,0.07,0.5, EMAS, 0,0.92,1.95));                 // garis emas depan
+  for (const sx of [-1,1]){                                       // lampu depan hangat
+    const lampuDepan = new THREE.Mesh(new THREE.BoxGeometry(0.42,0.16,0.08),
+      new THREE.MeshBasicMaterial({ color:0xffe9b8 }));
+    lampuDepan.position.set(sx*0.62,0.72,2.22); g.add(lampuDepan);
+  }
+  for (const sx of [-1,1]) for (const sz of [-1,1]){              // roda
+    const roda = new THREE.Mesh(new THREE.CylinderGeometry(0.38,0.38,0.26,16), bahan(HITAM));
+    roda.rotation.z = Math.PI/2;
+    roda.position.set(sx*0.88,0.38,sz*1.45); roda.castShadow = true; g.add(roda);
+    const pelek = new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.28,12), bahan(0xd8d9da));
+    pelek.rotation.z = Math.PI/2;
+    pelek.position.set(sx*0.88,0.38,sz*1.45); g.add(pelek);
+  }
+  g.position.set(x,0,z); g.rotation.y = putar;
+  scene.add(g);
+}
+function motor(x,z,putar,warna){
+  const g = new THREE.Group();
+  g.add(kotak(0.34,0.42,1.5, warna, 0,0.62,0));                   // badan ramping
+  g.add(kotak(0.4,0.16,0.85, HITAM, 0,0.92,-0.28));               // jok
+  g.add(kotak(0.36,0.5,0.3, warna, 0,0.85,0.72));                 // tameng depan
+  g.add(kotak(0.72,0.07,0.07, HITAM, 0,1.22,0.62));               // setang
+  for (const sz of [-1,1]){
+    const roda = new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.14,16), bahan(HITAM));
+    roda.rotation.z = Math.PI/2;
+    roda.position.set(0,0.34,sz*0.78); roda.castShadow = true; g.add(roda);
+  }
+  g.position.set(x,0,z); g.rotation.y = putar; g.rotation.z = 0.07;  // miring parkir
+  scene.add(g);
+}
+function kios(x,z,putar){
+  const g = new THREE.Group();
+  g.add(kotak(3.6,2.5,3.0, 0xf2f0ec, 0,1.25,0));                  // badan putih krem
+  g.add(kotak(3.0,1.5,0.16, HITAM, 0,1.55,1.52));                 // bingkai etalase
+  const kacaKios = new THREE.Mesh(new THREE.BoxGeometry(2.8,1.32,0.1), BAHAN_KACA);
+  kacaKios.position.set(0,1.55,1.6); g.add(kacaKios);
+  g.add(kotak(3.3,0.14,0.7, KAYU_GELAP, 0,0.95,1.8));             // meja kayu gelap
+  g.add(kotak(4.3,0.16,3.9, HITAM, 0,3.05,0.25));                 // kanopi hitam datar
+  g.add(kotak(4.3,0.07,0.1, EMAS, 0,2.98,2.18));                  // garis emas kanopi
+  for (const sx of [-1,1])
+    g.add(kotak(0.14,2.2,0.14, HITAM, sx*1.95,1.1,1.95));         // tiang kanopi
+  const lambang = new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.1,24), bahan(EMAS));
+  lambang.rotation.x = Math.PI/2; lambang.position.set(0,3.55,0.9);  // lambang emas, tanpa teks
+  lambang.castShadow = true; g.add(lambang);
+  g.add(kotak(0.8,0.8,0.8, 0x8a6a4a, 2.35,0.4,0.9));              // peti kayu di samping
+  g.add(kotak(0.62,0.62,0.62, 0x9a7a56, 2.3,1.11,0.85));
+  g.position.set(x,0,z); g.rotation.y = putar;
+  scene.add(g);
+}
+function kolamCermin(x,z){
+  const g = new THREE.Group();
+  g.add(kotak(6.6,0.36,9.6, 0xe3e1dc, 0,0.18,0));                 // bibir batu terang
+  const airKolam = new THREE.Mesh(new THREE.BoxGeometry(5.8,0.12,8.8),
+    new THREE.MeshPhongMaterial({ color:0x7fb2c9, specular:0xe8f4fa, shininess:120 }));
+  airKolam.position.y = 0.38; g.add(airKolam);
+  g.add(kotak(6.0,0.06,0.12, EMAS, 0,0.4,4.46));                  // lis emas tepi air
+  g.add(kotak(6.0,0.06,0.12, EMAS, 0,0.4,-4.46));
+  for (const dz of [-2.9,0,2.9]){                                 // pancuran kecil berjajar
+    const tiangAir = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.14,0.55,10), bahan(0xd8d9da));
+    tiangAir.position.set(0,0.62,dz); g.add(tiangAir);
+    const buih = new THREE.Mesh(new THREE.SphereGeometry(0.34,12,10),
+      new THREE.MeshPhongMaterial({ color:0xc4dde6, specular:0xffffff, shininess:120 }));
+    buih.position.set(0,1.02,dz); buih.scale.y = 1.3; g.add(buih);
+  }
+  g.position.set(x,0,z);
+  scene.add(g);
+}
+function tugu(x,z){
+  const g = new THREE.Group();
+  g.add(kotak(1.5,0.5,1.5, 0xe3e1dc, 0,0.25,0));                  // alas batu
+  g.add(kotak(1.1,0.18,1.1, EMAS, 0,0.59,0));                     // lis emas alas
+  const obelisk = new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.52,3.4,4), bahan(HITAM));
+  obelisk.rotation.y = Math.PI/4; obelisk.position.y = 2.38;
+  obelisk.castShadow = true; g.add(obelisk);
+  const bola = new THREE.Mesh(new THREE.SphereGeometry(0.42,16,12), bahan(EMAS));
+  bola.position.y = 4.42; bola.castShadow = true; g.add(bola);    // bola emas di puncak
+  g.position.set(x,0,z);
+  scene.add(g);
+}
+function papanIklan(x,z,putar){
+  const g = new THREE.Group();
+  g.add(kotak(4.6,0.5,0.9, 0xe3e1dc, 0,0.25,0));                  // planter batu
+  g.add(kotak(4.3,0.45,0.65, 0x4e7a4a, 0,0.68,0));                // pagar tanaman di planter
+  for (const sx of [-1,1])
+    g.add(kotak(0.22,3.4,0.22, HITAM, sx*1.7,1.95,-0.1));         // tiang
+  g.add(kotak(4.9,2.7,0.18, HITAM, 0,3.85,0));                    // panel hitam
+  g.add(kotak(5.02,0.12,0.2, EMAS, 0,5.24,0));                    // bingkai emas
+  g.add(kotak(5.02,0.12,0.2, EMAS, 0,2.46,0));
+  g.add(kotak(0.12,2.82,0.2, EMAS, -2.5,3.85,0));
+  g.add(kotak(0.12,2.82,0.2, EMAS,  2.5,3.85,0));
+  // Isi abstrak elegan: lingkaran + garis emas, tanpa teks/nama
+  const lingkaran = new THREE.Mesh(new THREE.TorusGeometry(0.72,0.09,10,36), bahan(EMAS));
+  lingkaran.position.set(-1.35,3.95,0.14); g.add(lingkaran);
+  g.add(kotak(1.9,0.16,0.06, EMAS, 0.95,4.35,0.13));
+  g.add(kotak(1.45,0.13,0.06, 0xf5f5f3, 0.72,3.85,0.13));
+  g.add(kotak(1.05,0.13,0.06, 0xb9bcbe, 0.52,3.42,0.13));
+  g.position.set(x,0,z); g.rotation.y = putar;
+  scene.add(g);
+}
+function lampuJalan(x,z,arah){
+  const g = new THREE.Group();
+  const tiang = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.13,4.4,10), bahan(HITAM));
+  tiang.position.y = 2.2; tiang.castShadow = true; g.add(tiang);
+  g.add(kotak(1.5,0.1,0.1, HITAM, arah*0.7,4.42,0));              // lengan ke arah jalan
+  const kepalaLampu = new THREE.Mesh(new THREE.BoxGeometry(0.62,0.14,0.3),
+    new THREE.MeshBasicMaterial({ color:0xffe9b8 }));
+  kepalaLampu.position.set(arah*1.38,4.36,0); g.add(kepalaLampu);
+  g.add(kotak(0.7,0.07,0.36, EMAS, arah*1.38,4.48,0));            // tutup emas
+  g.position.set(x,0,z);
+  scene.add(g);
+}
+// Plaza lingkaran batu di depan gerbang + tugu mengapitnya
+{
+  const plaza = new THREE.Mesh(new THREE.CylinderGeometry(5.6,5.6,0.09,40), bahan(0xe3e1dc));
+  plaza.position.set(0,0.05,41); plaza.receiveShadow = true; scene.add(plaza);
+  const cincinPlaza = new THREE.Mesh(new THREE.TorusGeometry(4.7,0.07,8,56), bahan(EMAS));
+  cincinPlaza.rotation.x = Math.PI/2; cincinPlaza.position.set(0,0.12,41); scene.add(cincinPlaza);
+  const tengahPlaza = new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,0.12,32), bahan(0xdedbd4));
+  tengahPlaza.position.set(0,0.07,41); tengahPlaza.receiveShadow = true; scene.add(tengahPlaza);
+}
+tugu(-5.9,44.6); tugu(5.9,44.6);
+// Kolam cermin + kios kecil mengapit jalan tengah di lahan depan
+kolamCermin(-8.2,35); kolamCermin(8.2,35);
+kios(-16.8,35, Math.PI/2); kios(16.8,35,-Math.PI/2);
+// Mobil parkir di petak parkir pinggir jalan samping + garis petak
+for (const sx of [-1,1]) for (const pz of [31.5,38]){
+  bidang(0.12,5.4, sx*21.85,pz, 0xffffff, 0.07);
+  bidang(0.12,5.4, sx*24.15,pz, 0xffffff, 0.07);
+  bidang(2.42,0.12, sx*23.0,pz-2.7, 0xffffff, 0.07);
+  bidang(2.42,0.12, sx*23.0,pz+2.7, 0xffffff, 0.07);
+}
+mobil(-23.0,31.5, 0, 0xf5f5f3); mobil(-23.0,38, 0, 0x8a8f94);
+mobil( 23.0,31.5, 0, 0x2c2f36); mobil( 23.0,38, 0, 0xe8e2d4);
+motor(-13.6,40.2, 0.5, 0x2c2f36); motor(13.6,40.2,-0.5, 0x8a8f94);
+// Papan iklan di sudut lahan depan, menghadap pengunjung masuk
+papanIklan(-13.4,43.4, 0.14); papanIklan(13.4,43.4,-0.14);
+// Pohon tambahan: celah antar gedung belakang, sudut, dan depan
+[[-14,-20.5,0.85],[0,-20.5,0.85],[14,-20.5,0.85],
+ [-32,-16,1.05],[32,-16,1.05],[-33,-5,1.1],[33,-5,1.1],
+ [-32,18,1.05],[32,18,1.05],[-20,43,1.0],[20,43,1.0],
+ [-30,-30,1.2],[30,-30,1.2]
+].forEach(([x,z,skala])=>pohon(x,z,skala));
+// Lampu jalan tinggi di sepanjang jalan tengah
+for (const lz of [22,30,38]){ lampuJalan(-2.9,lz, 1); lampuJalan(2.9,lz,-1); }
+// Bangku menghadap kolam/kios + semak pot dan bollard tambahan
+bangku(-8,28.4,0); bangku(8,28.4,0);
+bangku(-16.8,30.4,0); bangku(16.8,30.4,0);
+[[-12.6,39.6],[12.6,39.6],[-12.6,30.4],[12.6,30.4],[-19.6,40],[19.6,40]]
+  .forEach(([x,z])=>semakPot(x,z));
+[[-12.6,35],[12.6,35],[-20,35],[20,35]].forEach(([x,z])=>lampu(x,z));
+
+// Jalan keluar gerbang: avenue batu bergaris emas, pohon, lampu,
+// supaya lahan di luar gerbang (bawah layar awal) tidak polos hijau
+bidang(7, 32, 0, 60, 0xe3e1dc, 0.03);
+bidang(0.14, 32, -3.2, 60, EMAS, 0.05);
+bidang(0.14, 32,  3.2, 60, EMAS, 0.05);
+bidang(0.18, 30, 0, 60, 0xffffff, 0.05);
+[[-7.5,52],[7.5,52],[-7.5,61],[7.5,61],[-7.5,70],[7.5,70]]
+  .forEach(([x,z])=>pohon(x,z,1.05));
+lampuJalan(-4.4,56, 1); lampuJalan(4.4,56,-1);
+lampuJalan(-4.4,66, 1); lampuJalan(4.4,66,-1);
+[[-5.2,48.5],[5.2,48.5]].forEach(([x,z])=>semakPot(x,z));
+
 /* ---------- Tambah gedung (khusus pemilik) ---------- */
 function tambahGedung(){
   if (!pemilik()) return null;
@@ -1252,7 +1441,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', sesuaikanUk
 if (tg && tg.onEvent) { try { tg.onEvent('viewportChanged', sesuaikanUkuran); } catch(e){} }
 
 /* Pegangan untuk uji otomatis (tidak mengganggu pemakaian biasa) */
-window.__kotaku = { versi:'v9', npc, avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
+window.__kotaku = { versi:'v10', npc, avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
   get gedung(){ return data.gedung; },
   get data(){ return data; },
   get mode(){ return mode; },

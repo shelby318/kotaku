@@ -23,8 +23,27 @@ Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
   dan Toko C yang badannya sebelumnya terhalang gedung samping
   (laporan Martin 15 Des 2026 malam, diperbaiki di v4; yang diubah
   hanya tata letak + kamera awal, perilaku klik/link/edit tetap).
-- Penanda versi **v9** tampil kecil di header, supaya mudah
+- Penanda versi **v10** tampil kecil di header, supaya mudah
   memastikan versi terbaru yang terbuka (bukan cache lama).
+- **Lahan kosong diisi (v10, 16 Des 2026):** Martin menilai
+  kota terlalu polos dan menyetujui pengisi lahan yang
+  disesuaikan. Lahan depan dekat gerbang kini berisi dua
+  kolam cermin berlis emas dengan pancuran kecil, dua kios
+  kecil putih berkanopi hitam (lambang emas, tanpa nama toko
+  contoh), empat mobil dan dua motor parkir di petak parkir
+  pinggir jalan samping, plaza lingkaran batu di depan
+  gerbang dengan dua tugu hitam berbola emas, dan dua papan
+  iklan hitam berbingkai emas berisi lingkaran/garis abstrak
+  (tanpa teks). Celah antar gedung belakang, sudut kota, dan
+  jalan keluar gerbang (avenue batu bergaris emas) ditambah
+  pohon rindang, lampu jalan tinggi hitam berujung emas,
+  bangku menghadap kolam/kios, semak pot, dan lampu bollard.
+  Semua hiasan geometri sederhana gaya v9 (putih/abu/hitam/
+  kayu gelap/emas), ringan di HP, **tidak bisa diketuk**
+  sehingga klik gedung/tanah tidak terhalang, tidak menutupi
+  badan/papan nama gedung awal, tidak di slot gedung masa
+  depan, dan tidak di rute NPC. Tata letak U, kontrol, edit
+  pemilik, tambah gedung, dan link tidak berubah.
 - **Tiga gedung terhubung**, berpenanda emas melayang:
   KANTOR → Virtual Office (https://t.me/virtual_office_id_bot),
   **Afafa Video** → YouTube
