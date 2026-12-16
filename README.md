@@ -23,8 +23,34 @@ Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
   dan Toko C yang badannya sebelumnya terhalang gedung samping
   (laporan Martin 15 Des 2026 malam, diperbaiki di v4; yang diubah
   hanya tata letak + kamera awal, perilaku klik/link/edit tetap).
-- Penanda versi **v10** tampil kecil di header, supaya mudah
+- Penanda versi **v11** tampil kecil di header, supaya mudah
   memastikan versi terbaru yang terbuka (bukan cache lama).
+- **Ciri khas Indonesia (v11, 16 Des 2026):** Martin
+  menyetujui usulan lepas dari kesan AI slop setelah Claude
+  menilai tampilan v10 resep bawaan AI tanpa identitas
+  lokal. Gerbang polos diganti **gapura** dua menara batu
+  putih bertingkat beratap tumpang hitam berlis emas dengan
+  bendera merah putih kecil di puncak. Kios polos menjadi
+  **warung atap joglo bertingkat** kayu gelap dengan tiang
+  kayu, bangku panjang, lampu gantung hangat, dan
+  **gerobak angkringan** di sampingnya (tanpa nama toko
+  contoh, tanpa teks). Ditambah **becak parkir** di dekat
+  gerbang, **pohon beringin** berakar gantung di sudut
+  depan, **tiang bendera merah putih** di tengah plaza
+  seperti alun-alun, dan sebagian pakaian NPC berwarna
+  batik/bumi. **Papan nama khas KotaKU**: siluet atap joglo
+  bertingkat, bingkai emas ganda, ornamen kawung di kedua
+  ujung, huruf serif emas — sama di semua gedung dan
+  gapura, tetap terbaca dari kamera awal. Papan iklan
+  berisi ornamen kawung emas. Teks halaman dirapikan:
+  emoji di judul/tombol klaim/lencana pemilik dihapus,
+  layar pembuka dan placeholder tidak lagi terasa
+  template. Tetap gaya elegan v9 (putih/abu/hitam/kayu
+  gelap/emas, bendera merah putih sebagai satu-satunya
+  aksen warna), hiasan tidak bisa diketuk, tidak menutupi
+  badan/papan nama gedung awal, tidak di slot gedung masa
+  depan, tidak di rute NPC. Tata letak U, kontrol, edit
+  pemilik, tambah gedung, dan link tidak berubah.
 - **Lahan kosong diisi (v10, 16 Des 2026):** Martin menilai
   kota terlalu polos dan menyetujui pengisi lahan yang
   disesuaikan. Lahan depan dekat gerbang kini berisi dua
