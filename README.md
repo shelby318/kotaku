@@ -23,21 +23,28 @@ Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
   dan Toko C yang badannya sebelumnya terhalang gedung samping
   (laporan Martin 15 Des 2026 malam, diperbaiki di v4; yang diubah
   hanya tata letak + kamera awal, perilaku klik/link/edit tetap).
-- Penanda versi **v5** tampil kecil di header, supaya mudah
+- Penanda versi **v6** tampil kecil di header, supaya mudah
   memastikan versi terbaru yang terbuka (bukan cache lama).
-- **Satu gedung contoh terhubung**: KANTOR → Virtual Office
-  (https://t.me/virtual_office_id_bot), berpenanda emas melayang.
+- **Dua gedung terhubung**, berpenanda emas melayang:
+  KANTOR → Virtual Office (https://t.me/virtual_office_id_bot),
+  dan **Afafa Video** → YouTube
+  (https://www.youtube.com/@afafaaivideo), dimasukkan atas
+  permintaan Martin 16 Des 2026 di gedung kosong pertama
+  (dulu Toko A). Data tersimpan lama yang gedung itu masih
+  bawaan (nama Toko A, link kosong) otomatis diperbarui jadi
+  Afafa Video; nama/link hasil editan pemilik tidak ditimpa.
 - **Palet elegan (v5, 16 Des 2026):** gedung putih krem/abu
   lembut/cokelat kayu dengan aksen emas/hitam, taman hijau
   tenang — mengganti warna-warni v4 yang dinilai Martin norak
   dan kurang mewah. Hanya warna/tampilan yang berubah; tata
   letak, kontrol, edit, dan link tetap. Warna data tersimpan
   lama otomatis mengikuti palet baru (nama/link tidak disentuh).
-- Sisanya **gedung kosong siap edit**: Toko A, Gedung B, Toko C, dst.
-  Tanpa nama aplikasi siapa pun. Papan nama menampilkan nama gedung
-  saat ini.
+- Sisanya **gedung kosong siap edit**: Gedung B, Toko C, dst.
+  Tanpa nama aplikasi siapa pun, kecuali Afafa Video di atas
+  atas permintaan Martin sendiri. Papan nama menampilkan nama
+  gedung saat ini.
 - Total 12 slot gedung mengelilingi U; **6 terisi di awal**
-  (KANTOR, Toko A, Gedung B, Toko C, Gedung D, Toko E), 6 slot kosong
+  (Afafa Video, KANTOR, Gedung B, Toko C, Gedung D, Toko E), 6 slot kosong
   menunggu fitur **Tambah Gedung**. Bila slot habis, kota dinyatakan penuh.
   Data lama yang belum pernah diedit pemilik otomatis diganti tata
   letak awal terbaru (kepemilikan dipertahankan); data yang sudah

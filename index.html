@@ -92,7 +92,7 @@
 <div id="layar"></div>
 
 <div id="header">
-  <h1>🏙️ KotaKU <span id="versi">v5</span></h1>
+  <h1>🏙️ KotaKU <span id="versi">v6</span></h1>
   <p>Ketuk untuk jalan • Geser putar kamera • Cubit zoom</p>
 </div>
 <div id="mode"></div>
@@ -122,7 +122,7 @@
 
 <div id="pembuka">
   <h1>🏙️ KotaKU</h1>
-  <p>Kota kecilmu sedang dibangun… (v5)</p>
+  <p>Kota kecilmu sedang dibangun… (v6)</p>
 </div>
 <script>
   // Pengaman: layar pembuka tidak boleh menelan sentuhan selamanya
@@ -148,8 +148,9 @@ import * as THREE from 'three';
 
    - Tata letak huruf U: gedung mengelilingi tiga sisi,
      halaman taman di tengah, gerbang di sisi terbuka.
-   - Satu gedung contoh sudah terhubung ke Virtual Office.
-   - Sisanya gedung KOSONG siap edit (Toko A, Gedung B, dst).
+   - Dua gedung sudah terhubung: KANTOR ke Virtual Office,
+     Afafa Video ke YouTube (permintaan Martin 16 Des 2026).
+   - Sisanya gedung KOSONG siap edit (Gedung B, Toko C, dst).
    - Hanya pemilik yang bisa mengedit nama + link gedung
      dan menambah gedung baru. Pengunjung klik gedung
      berlink = langsung membuka linknya.
@@ -197,19 +198,26 @@ const PALET = [ // [dinding, atap/papan] elegan: krem, abu lembut, cokelat kayu,
 ];
 const namaKosong = i => (i % 2 === 0 ? 'Toko ' : 'Gedung ') + String.fromCharCode(65 + i);
 
-/* Gedung awal: satu contoh terhubung, sisanya kosong siap edit.
-   Hanya 6 gedung terisi di awal (deretan belakang penuh +
-   sepasang gedung samping pertama) supaya dari kamera awal
-   layar portrait badan + papan nama semua gedung awal
+/* Gedung awal: KANTOR terhubung Virtual Office, gedung kosong
+   pertama (dulu Toko A, slot 0) menjadi Afafa Video terhubung
+   YouTube atas permintaan Martin 16 Des 2026, sisanya kosong
+   siap edit. Hanya 6 gedung terisi di awal (deretan belakang
+   penuh + sepasang gedung samping pertama) supaya dari kamera
+   awal layar portrait badan + papan nama semua gedung awal
    terlihat utuh; 6 slot lain menunggu fitur Tambah Gedung.
-   Gedung belakang lebih tinggi dari gedung samping. */
+   Gedung belakang lebih tinggi dari gedung samping.
+   hurufBerikut tetap 5 supaya gedung tambahan berikutnya
+   bernama Gedung F, tidak mengulang huruf gedung awal. */
+const LINK_AFAFA = 'https://www.youtube.com/@afafaaivideo';
 function dataAwal(){
   const gedung = [{ slot:1, nama:'KANTOR', link:'https://t.me/virtual_office_id_bot',
                     warna:0xf7f1e3, atap:0x2b2620, tinggi:10 }];
   let huruf = 0;
   for (const slot of [0,2,3,4,8]){
     const [warna,atap] = PALET[huruf % PALET.length];
-    gedung.push({ slot, nama:namaKosong(huruf), link:'', warna, atap,
+    const afafa = slot === 0;
+    gedung.push({ slot, nama: afafa ? 'Afafa Video' : namaKosong(huruf),
+                  link: afafa ? LINK_AFAFA : '', warna, atap,
                   tinggi: slot < 4 ? 9.5 : 6 });
     huruf++;
   }
@@ -237,6 +245,18 @@ try {
     } else data = tersimpan;
   }
 } catch(e){}
+/* Migrasi v6: gedung slot 0 yang masih bawaan lama (nama
+   'Toko A', link kosong) diperbarui jadi Afafa Video, termasuk
+   bila gedung lain sudah diedit pemilik. Nama/link hasil
+   editan pemilik di slot 0 tidak ditimpa, kepemilikan dan
+   gedung lain tidak disentuh. */
+{
+  const slotAwal = data.gedung.find(g => g.slot === 0);
+  if (slotAwal && slotAwal.nama === 'Toko A' && !slotAwal.link){
+    slotAwal.nama = 'Afafa Video';
+    slotAwal.link = LINK_AFAFA;
+  }
+}
 data.gedung.forEach((g,i)=>{
   if (g.slot === 1){ g.warna = 0xf7f1e3; g.atap = 0x2b2620; }
   else { const [warna,atap] = PALET[i % PALET.length]; g.warna = warna; g.atap = atap; }
@@ -928,7 +948,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', sesuaikanUk
 if (tg && tg.onEvent) { try { tg.onEvent('viewportChanged', sesuaikanUkuran); } catch(e){} }
 
 /* Pegangan untuk uji otomatis (tidak mengganggu pemakaian biasa) */
-window.__kotaku = { versi:'v5', avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
+window.__kotaku = { versi:'v6', avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
   get gedung(){ return data.gedung; },
   get data(){ return data; },
   get mode(){ return mode; },
