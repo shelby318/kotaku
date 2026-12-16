@@ -92,7 +92,7 @@
 <div id="layar"></div>
 
 <div id="header">
-  <h1>🏙️ KotaKU <span id="versi">v7</span></h1>
+  <h1>🏙️ KotaKU <span id="versi">v8</span></h1>
   <p>Ketuk untuk jalan • Geser putar kamera • Cubit zoom</p>
 </div>
 <div id="mode"></div>
@@ -122,7 +122,7 @@
 
 <div id="pembuka">
   <h1>🏙️ KotaKU</h1>
-  <p>Kota kecilmu sedang dibangun… (v7)</p>
+  <p>Kota kecilmu sedang dibangun… (v8)</p>
 </div>
 <script>
   // Pengaman: layar pembuka tidak boleh menelan sentuhan selamanya
@@ -148,9 +148,10 @@ import * as THREE from 'three';
 
    - Tata letak huruf U: gedung mengelilingi tiga sisi,
      halaman taman di tengah, gerbang di sisi terbuka.
-   - Dua gedung sudah terhubung: KANTOR ke Virtual Office,
-     Afafa Video ke YouTube (permintaan Martin 16 Des 2026).
-   - Sisanya gedung KOSONG siap edit (Gedung B, Toko C, dst).
+   - Tiga gedung sudah terhubung: KANTOR ke Virtual Office,
+     Afafa Video ke YouTube, dan Etalase TikTok ke etalase
+     TikTok Martin (permintaan Martin 16 Des 2026).
+   - Sisanya gedung KOSONG siap edit (Toko C, Gedung D, dst).
    - Hanya pemilik yang bisa mengedit nama + link gedung
      dan menambah gedung baru. Pengunjung klik gedung
      berlink = langsung membuka linknya.
@@ -200,7 +201,9 @@ const namaKosong = i => (i % 2 === 0 ? 'Toko ' : 'Gedung ') + String.fromCharCod
 
 /* Gedung awal: KANTOR terhubung Virtual Office, gedung kosong
    pertama (dulu Toko A, slot 0) menjadi Afafa Video terhubung
-   YouTube atas permintaan Martin 16 Des 2026, sisanya kosong
+   YouTube, gedung kosong berikutnya (dulu Gedung B, slot 2)
+   menjadi Etalase TikTok terhubung etalase TikTok Martin,
+   keduanya atas permintaan Martin 16 Des 2026, sisanya kosong
    siap edit. Hanya 6 gedung terisi di awal (deretan belakang
    penuh + sepasang gedung samping pertama) supaya dari kamera
    awal layar portrait badan + papan nama semua gedung awal
@@ -209,15 +212,18 @@ const namaKosong = i => (i % 2 === 0 ? 'Toko ' : 'Gedung ') + String.fromCharCod
    hurufBerikut tetap 5 supaya gedung tambahan berikutnya
    bernama Gedung F, tidak mengulang huruf gedung awal. */
 const LINK_AFAFA = 'https://www.youtube.com/@afafaaivideo';
+const LINK_ETALASE_TIKTOK = 'https://vt.tokopedia.com/t/ZS9aMU9Rp4EL9-eudv2/';
 function dataAwal(){
   const gedung = [{ slot:1, nama:'KANTOR', link:'https://t.me/virtual_office_id_bot',
                     warna:0xf7f1e3, atap:0x2b2620, tinggi:10 }];
   let huruf = 0;
   for (const slot of [0,2,3,4,8]){
     const [warna,atap] = PALET[huruf % PALET.length];
-    const afafa = slot === 0;
-    gedung.push({ slot, nama: afafa ? 'Afafa Video' : namaKosong(huruf),
-                  link: afafa ? LINK_AFAFA : '', warna, atap,
+    const bawaan = slot === 0 ? { nama:'Afafa Video', link:LINK_AFAFA }
+      : slot === 2 ? { nama:'Etalase TikTok', link:LINK_ETALASE_TIKTOK }
+      : { nama:namaKosong(huruf), link:'' };
+    gedung.push({ slot, nama: bawaan.nama,
+                  link: bawaan.link, warna, atap,
                   tinggi: slot < 4 ? 9.5 : 6 });
     huruf++;
   }
@@ -255,6 +261,18 @@ try {
   if (slotAwal && slotAwal.nama === 'Toko A' && !slotAwal.link){
     slotAwal.nama = 'Afafa Video';
     slotAwal.link = LINK_AFAFA;
+  }
+}
+/* Migrasi v8: gedung slot 2 yang masih bawaan lama (nama
+   'Gedung B', link kosong) diperbarui jadi Etalase TikTok,
+   termasuk bila gedung lain sudah diedit pemilik. Nama/link
+   hasil editan pemilik di slot 2 tidak ditimpa, kepemilikan
+   dan gedung lain tidak disentuh. */
+{
+  const slotEtalase = data.gedung.find(g => g.slot === 2);
+  if (slotEtalase && slotEtalase.nama === 'Gedung B' && !slotEtalase.link){
+    slotEtalase.nama = 'Etalase TikTok';
+    slotEtalase.link = LINK_ETALASE_TIKTOK;
   }
 }
 data.gedung.forEach((g,i)=>{
@@ -1057,7 +1075,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', sesuaikanUk
 if (tg && tg.onEvent) { try { tg.onEvent('viewportChanged', sesuaikanUkuran); } catch(e){} }
 
 /* Pegangan untuk uji otomatis (tidak mengganggu pemakaian biasa) */
-window.__kotaku = { versi:'v7', npc, avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
+window.__kotaku = { versi:'v8', npc, avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
   get gedung(){ return data.gedung; },
   get data(){ return data; },
   get mode(){ return mode; },

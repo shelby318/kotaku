@@ -23,16 +23,20 @@ Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
   dan Toko C yang badannya sebelumnya terhalang gedung samping
   (laporan Martin 15 Des 2026 malam, diperbaiki di v4; yang diubah
   hanya tata letak + kamera awal, perilaku klik/link/edit tetap).
-- Penanda versi **v7** tampil kecil di header, supaya mudah
+- Penanda versi **v8** tampil kecil di header, supaya mudah
   memastikan versi terbaru yang terbuka (bukan cache lama).
-- **Dua gedung terhubung**, berpenanda emas melayang:
+- **Tiga gedung terhubung**, berpenanda emas melayang:
   KANTOR → Virtual Office (https://t.me/virtual_office_id_bot),
-  dan **Afafa Video** → YouTube
+  **Afafa Video** → YouTube
   (https://www.youtube.com/@afafaaivideo), dimasukkan atas
   permintaan Martin 16 Des 2026 di gedung kosong pertama
-  (dulu Toko A). Data tersimpan lama yang gedung itu masih
-  bawaan (nama Toko A, link kosong) otomatis diperbarui jadi
-  Afafa Video; nama/link hasil editan pemilik tidak ditimpa.
+  (dulu Toko A), dan **Etalase TikTok** → etalase TikTok
+  Martin (https://vt.tokopedia.com/t/ZS9aMU9Rp4EL9-eudv2/),
+  dimasukkan atas permintaan Martin 16 Des 2026 di gedung
+  kosong berikutnya (dulu Gedung B). Data tersimpan lama yang
+  gedung-gedung itu masih bawaan (nama Toko A/Gedung B, link
+  kosong) otomatis diperbarui jadi Afafa Video/Etalase TikTok;
+  nama/link hasil editan pemilik tidak ditimpa.
 - **Palet elegan (v5, 16 Des 2026):** gedung putih krem/abu
   lembut/cokelat kayu dengan aksen emas/hitam, taman hijau
   tenang — mengganti warna-warni v4 yang dinilai Martin norak
@@ -46,12 +50,12 @@ Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
   kelihatan hidup. NPC hanya hiasan: tidak menghalangi klik
   gedung, tidak menembus gedung/air mancur, geometri balok
   ringan di HP.
-- Sisanya **gedung kosong siap edit**: Gedung B, Toko C, dst.
-  Tanpa nama aplikasi siapa pun, kecuali Afafa Video di atas
-  atas permintaan Martin sendiri. Papan nama menampilkan nama
-  gedung saat ini.
+- Sisanya **gedung kosong siap edit**: Toko C, Gedung D, dst.
+  Tanpa nama aplikasi siapa pun, kecuali Afafa Video dan
+  Etalase TikTok di atas atas permintaan Martin sendiri.
+  Papan nama menampilkan nama gedung saat ini.
 - Total 12 slot gedung mengelilingi U; **6 terisi di awal**
-  (Afafa Video, KANTOR, Gedung B, Toko C, Gedung D, Toko E), 6 slot kosong
+  (Afafa Video, KANTOR, Etalase TikTok, Toko C, Gedung D, Toko E), 6 slot kosong
   menunggu fitur **Tambah Gedung**. Bila slot habis, kota dinyatakan penuh.
   Data lama yang belum pernah diedit pemilik otomatis diganti tata
   letak awal terbaru (kepemilikan dipertahankan); data yang sudah
