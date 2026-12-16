@@ -23,10 +23,16 @@ Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
   dan Toko C yang badannya sebelumnya terhalang gedung samping
   (laporan Martin 15 Des 2026 malam, diperbaiki di v4; yang diubah
   hanya tata letak + kamera awal, perilaku klik/link/edit tetap).
-- Penanda versi **v4** tampil kecil di header, supaya mudah
+- Penanda versi **v5** tampil kecil di header, supaya mudah
   memastikan versi terbaru yang terbuka (bukan cache lama).
 - **Satu gedung contoh terhubung**: KANTOR → Virtual Office
-  (https://t.me/virtual_office_id_bot), berpenanda biru melayang.
+  (https://t.me/virtual_office_id_bot), berpenanda emas melayang.
+- **Palet elegan (v5, 16 Des 2026):** gedung putih krem/abu
+  lembut/cokelat kayu dengan aksen emas/hitam, taman hijau
+  tenang — mengganti warna-warni v4 yang dinilai Martin norak
+  dan kurang mewah. Hanya warna/tampilan yang berubah; tata
+  letak, kontrol, edit, dan link tetap. Warna data tersimpan
+  lama otomatis mengikuti palet baru (nama/link tidak disentuh).
 - Sisanya **gedung kosong siap edit**: Toko A, Gedung B, Toko C, dst.
   Tanpa nama aplikasi siapa pun. Papan nama menampilkan nama gedung
   saat ini.
@@ -47,7 +53,7 @@ Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
   bukan diam saja.
 - Pemilik klik gedung → **menu edit langsung muncul**: ubah nama
   gedung, isi/ubah link yang terhubung, **Simpan**. Tombol **Buka Link**
-  untuk menguji link dari menu edit. Papan nama dan penanda biru
+  untuk menguji link dari menu edit. Papan nama dan penanda emas
   langsung berubah mengikuti editan.
 - Pemilik juga punya tombol **＋ Tambah Gedung**: gedung kosong baru
   muncul di slot kosong berikutnya (nama otomatis Toko/Gedung + huruf
@@ -56,7 +62,7 @@ Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
   terbuka**, tanpa kartu perantara. Klik gedung kosong → keterangan
   singkat bahwa gedung masih kosong/belum terhubung. Pengunjung tidak
   melihat menu edit dan tombol tambah gedung.
-- Penanda biru melayang hanya ada di gedung yang sudah berlink.
+- Penanda emas melayang hanya ada di gedung yang sudah berlink.
 - Di luar Telegram (browser biasa) kota terbuka dalam **mode pemilik
   untuk pengujian**, karena tidak ada akun Telegram yang bisa dikenali.
 
@@ -76,7 +82,7 @@ sudah terlihat semua orang sebelum tahap itu selesai.
 
 ## Kontrol
 
-- Ketuk tanah/taman: avatar berjalan ke titik itu (cincin biru penanda).
+- Ketuk tanah/taman: avatar berjalan ke titik itu (cincin emas penanda).
 - Ketuk gedung: pemilik membuka menu edit; pengunjung membuka link.
   Gedung yang diketuk **berdenyut** dan toast menyebut namanya,
   supaya jelas ketukan diterima. Perbaikan laporan Martin

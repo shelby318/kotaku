@@ -8,7 +8,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{width:100%;height:100%;overflow:hidden;background:#87ceeb;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:#c7dde9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
   #layar{position:fixed;inset:0}
   #layar canvas{width:100%!important;height:100%!important}
   canvas{display:block;touch-action:none}
@@ -16,70 +16,70 @@
   /* Header kecil di atas */
   #header{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
     background:rgba(255,255,255,.92);border-radius:999px;padding:8px 18px;text-align:center;
-    box-shadow:0 4px 16px rgba(15,35,75,.18);pointer-events:none;z-index:10;white-space:nowrap}
-  #header h1{font-size:20px;line-height:1.1;color:#1e3a8a;letter-spacing:.5px}
+    box-shadow:0 4px 16px rgba(43,38,32,.18);pointer-events:none;z-index:10;white-space:nowrap}
+  #header h1{font-size:20px;line-height:1.1;color:#2b2620;letter-spacing:.5px}
   #header p{font-size:11px;color:#475569;margin-top:2px}
   #versi{display:inline-block;vertical-align:super;font-size:10px;font-weight:800;
-    background:#2563eb;color:#fff;border-radius:999px;padding:1px 7px;margin-left:2px}
+    background:#c9a227;color:#2b2620;border-radius:999px;padding:1px 7px;margin-left:2px}
 
   /* Lencana mode pemilik/pengunjung */
   #mode{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:10;
-    background:rgba(30,58,138,.9);color:#fff;border-radius:999px;padding:6px 12px;
-    font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(15,35,75,.25);display:none;pointer-events:none}
+    background:rgba(43,38,32,.92);color:#fff;border-radius:999px;padding:6px 12px;
+    font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(43,38,32,.25);display:none;pointer-events:none}
 
   /* Tombol tambah gedung (khusus pemilik) */
   #tambahGedung{position:fixed;right:16px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:11;
-    background:#16a34a;color:#fff;border:0;border-radius:999px;padding:13px 20px;
-    font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(22,163,74,.5);display:none}
-  #tambahGedung:active{background:#15803d}
+    background:#2b2620;color:#f5efe3;border:0;border-radius:999px;padding:13px 20px;
+    font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(43,38,32,.45);display:none}
+  #tambahGedung:active{background:#4a4238}
 
   /* Pemberitahuan singkat */
   #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));
     transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:14;
-    background:rgba(15,35,75,.94);color:#fff;border-radius:14px;padding:11px 18px;
+    background:rgba(43,38,32,.94);color:#fff;border-radius:14px;padding:11px 18px;
     font-size:14px;font-weight:600;text-align:center;max-width:min(88vw,360px);
-    box-shadow:0 10px 30px rgba(15,35,75,.35);transition:all .25s ease}
+    box-shadow:0 10px 30px rgba(43,38,32,.35);transition:all .25s ease}
   #toast.tampil{transform:translate(-50%,0);opacity:1}
 
   /* Banner klaim pemilik (pertama kali dibuka di Telegram) */
   #klaim{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));
     transform:translateX(-50%);z-index:12;background:#fff;border-radius:18px;
-    padding:14px 18px;box-shadow:0 10px 30px rgba(15,35,75,.3);text-align:center;
+    padding:14px 18px;box-shadow:0 10px 30px rgba(43,38,32,.3);text-align:center;
     width:min(88vw,340px);display:none}
   #klaim p{font-size:14px;color:#334155;margin-bottom:10px}
-  #klaim button{background:#2563eb;color:#fff;border:0;border-radius:999px;
+  #klaim button{background:#2b2620;color:#fff;border:0;border-radius:999px;
     padding:12px 24px;font-size:15px;font-weight:800;cursor:pointer;width:100%}
-  #klaim button:active{background:#1d4ed8}
+  #klaim button:active{background:#4a4238}
   #klaim.denyut{animation:denyutKlaim .45s ease 3}
   @keyframes denyutKlaim{0%,100%{transform:translateX(-50%) scale(1)}
-    50%{transform:translateX(-50%) scale(1.07);box-shadow:0 0 0 6px rgba(37,99,235,.45)}}
+    50%{transform:translateX(-50%) scale(1.07);box-shadow:0 0 0 6px rgba(201,162,39,.55)}}
 
   /* Menu edit gedung (khusus pemilik) */
-  #editLatar{position:fixed;inset:0;background:rgba(15,35,75,.45);z-index:15;
+  #editLatar{position:fixed;inset:0;background:rgba(43,38,32,.45);z-index:15;
     display:none;align-items:flex-end;justify-content:center}
   #editLatar.tampil{display:flex}
   #editKotak{background:#fff;width:min(100vw,430px);border-radius:22px 22px 0 0;
     padding:20px 20px calc(20px + env(safe-area-inset-bottom));
-    box-shadow:0 -10px 40px rgba(15,35,75,.35)}
-  #editKotak h2{font-size:19px;color:#1e3a8a;margin-bottom:14px}
+    box-shadow:0 -10px 40px rgba(43,38,32,.35)}
+  #editKotak h2{font-size:19px;color:#2b2620;margin-bottom:14px}
   #editKotak label{display:block;font-size:13px;font-weight:700;color:#475569;margin:12px 0 5px}
   #editKotak input{width:100%;border:2px solid #cbd5e1;border-radius:12px;
     padding:12px 14px;font-size:16px;color:#0f172a;outline:none;background:#f8fafc}
-  #editKotak input:focus{border-color:#2563eb;background:#fff}
+  #editKotak input:focus{border-color:#c9a227;background:#fff}
   #editKotak .petunjuk{font-size:12px;color:#94a3b8;margin-top:5px}
   .editTombol{display:flex;gap:10px;margin-top:18px}
   .editTombol button{flex:1;border:0;border-radius:999px;padding:13px 10px;
     font-size:15px;font-weight:800;cursor:pointer}
-  #editSimpan{background:#2563eb;color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.45)}
-  #editSimpan:active{background:#1d4ed8}
-  #editBuka{background:#e0f2fe;color:#075985}
+  #editSimpan{background:#2b2620;color:#f5efe3;box-shadow:0 4px 14px rgba(43,38,32,.4)}
+  #editSimpan:active{background:#4a4238}
+  #editBuka{background:#f3ead9;color:#6b5844}
   #editBuka:disabled{opacity:.45;cursor:default}
   #editTutup{background:#f1f5f9;color:#475569}
 
   /* Layar pembuka */
-  #pembuka{position:fixed;inset:0;background:linear-gradient(#38bdf8,#bae6fd);z-index:20;
+  #pembuka{position:fixed;inset:0;background:linear-gradient(#c7dde9,#f3ead9);z-index:20;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-    transition:opacity .5s ease;color:#1e3a8a;text-align:center;padding:20px}
+    transition:opacity .5s ease;color:#2b2620;text-align:center;padding:20px}
   #pembuka h1{font-size:44px;letter-spacing:1px}
   #pembuka p{font-size:15px;color:#334155}
   #pembuka.hilang{opacity:0;pointer-events:none}
@@ -92,7 +92,7 @@
 <div id="layar"></div>
 
 <div id="header">
-  <h1>🏙️ KotaKU <span id="versi">v4</span></h1>
+  <h1>🏙️ KotaKU <span id="versi">v5</span></h1>
   <p>Ketuk untuk jalan • Geser putar kamera • Cubit zoom</p>
 </div>
 <div id="mode"></div>
@@ -122,7 +122,7 @@
 
 <div id="pembuka">
   <h1>🏙️ KotaKU</h1>
-  <p>Kota kecilmu sedang dibangun… (v4)</p>
+  <p>Kota kecilmu sedang dibangun… (v5)</p>
 </div>
 <script>
   // Pengaman: layar pembuka tidak boleh menelan sentuhan selamanya
@@ -153,6 +153,10 @@ import * as THREE from 'three';
    - Hanya pemilik yang bisa mengedit nama + link gedung
      dan menambah gedung baru. Pengunjung klik gedung
      berlink = langsung membuka linknya.
+
+   Palet v5 (keluhan Martin 16 Des 2026: warna-warni norak):
+   gedung krem/abu lembut/cokelat kayu, aksen emas/hitam,
+   taman hijau tenang. Hanya warna yang berubah.
 
    PENYIMPANAN TAHAP INI: localStorage perangkat pemilik.
    Editan tersimpan di perangkat itu saja; pengunjung di
@@ -186,10 +190,10 @@ const SLOT = [
   { x: 29,   z:25, hadap:-Math.PI/2 }, { x: 30.5, z:40, hadap:-Math.PI/2 },
 ];
 const LEBAR_GEDUNG = 8, KEDALAMAN = 7;
-const PALET = [ // [dinding, atap] bergilir untuk gedung kosong
-  [0xf97316,0xc2410c],[0x8b5cf6,0x5b21b6],[0xfacc15,0xca8a04],
-  [0x22c55e,0x15803d],[0xec4899,0xbe185d],[0x14b8a6,0x0f766e],
-  [0xef4444,0x991b1b],[0x0ea5e9,0x0369a1],
+const PALET = [ // [dinding, atap/papan] elegan: krem, abu lembut, cokelat kayu, aksen emas/hitam
+  [0xf5efe3,0x3a352e],[0xe8e2d6,0x8a6d4b],[0xd9d2c4,0x2f2f33],
+  [0xefe6d8,0xa17c4f],[0xe3ddd2,0x6b5844],[0xf1ece1,0x4a4238],
+  [0xded6c8,0xb08d57],[0xe9e4da,0x35322e],
 ];
 const namaKosong = i => (i % 2 === 0 ? 'Toko ' : 'Gedung ') + String.fromCharCode(65 + i);
 
@@ -201,7 +205,7 @@ const namaKosong = i => (i % 2 === 0 ? 'Toko ' : 'Gedung ') + String.fromCharCod
    Gedung belakang lebih tinggi dari gedung samping. */
 function dataAwal(){
   const gedung = [{ slot:1, nama:'KANTOR', link:'https://t.me/virtual_office_id_bot',
-                    warna:0x3b82f6, atap:0x1d4ed8, tinggi:10 }];
+                    warna:0xf7f1e3, atap:0x2b2620, tinggi:10 }];
   let huruf = 0;
   for (const slot of [0,2,3,4,8]){
     const [warna,atap] = PALET[huruf % PALET.length];
@@ -233,6 +237,10 @@ try {
     } else data = tersimpan;
   }
 } catch(e){}
+data.gedung.forEach((g,i)=>{
+  if (g.slot === 1){ g.warna = 0xf7f1e3; g.atap = 0x2b2620; }
+  else { const [warna,atap] = PALET[i % PALET.length]; g.warna = warna; g.atap = atap; }
+});
 function simpanData(){
   try {
     const bersih = { pemilikId:data.pemilikId, hurufBerikut:data.hurufBerikut,
@@ -308,13 +316,13 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.getElementById('layar').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 150, 280);
+scene.background = new THREE.Color(0xc7dde9);
+scene.fog = new THREE.Fog(0xc7dde9, 150, 280);
 
 const camera = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 80 : 58, innerWidth/innerHeight, 0.1, 300);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x66bb66, 0.95));
-const matahari = new THREE.DirectionalLight(0xffffff, 1.6);
+scene.add(new THREE.HemisphereLight(0xfff6e6, 0x8fae84, 0.95));
+const matahari = new THREE.DirectionalLight(0xfff2dd, 1.55);
 matahari.position.set(30, 45, 25);
 matahari.castShadow = true;
 matahari.shadow.mapSize.set(2048, 2048);
@@ -335,24 +343,24 @@ function bidang(w,d,x,z,warna,y){
 }
 
 /* ---------- Tanah, taman tengah, jalan setapak ---------- */
-const tanah = new THREE.Mesh(new THREE.PlaneGeometry(170,170), bahan(0x3fbf5f));
+const tanah = new THREE.Mesh(new THREE.PlaneGeometry(170,170), bahan(0x7fae7a));
 tanah.rotation.x = -Math.PI/2; tanah.receiveShadow = true;
 scene.add(tanah);
 // Halaman taman di tengah huruf U (rumput lebih terang)
-bidang(42, 60, 0, 8, 0x6ee787, 0.02);
+bidang(42, 60, 0, 8, 0x93bd89, 0.02);
 // Jalan setapak: keliling depan gedung + salib di tengah taman
-bidang(50, 3.2, 0, -17.8, 0xe7ddc4, 0.04);          // depan deretan belakang
-bidang(3.2, 62, -21, 11, 0xe7ddc4, 0.04);           // depan deretan kiri
-bidang(3.2, 62,  21, 11, 0xe7ddc4, 0.04);           // depan deretan kanan
-bidang(4, 64, 0, 12, 0xf0e6cc, 0.05);               // jalan tengah ke gerbang
-bidang(40, 3.6, 0, 12, 0xf0e6cc, 0.05);             // jalan melintang taman
+bidang(50, 3.2, 0, -17.8, 0xe8ddc8, 0.04);          // depan deretan belakang
+bidang(3.2, 62, -21, 11, 0xe8ddc8, 0.04);           // depan deretan kiri
+bidang(3.2, 62,  21, 11, 0xe8ddc8, 0.04);           // depan deretan kanan
+bidang(4, 64, 0, 12, 0xefe4cf, 0.05);               // jalan tengah ke gerbang
+bidang(40, 3.6, 0, 12, 0xefe4cf, 0.05);             // jalan melintang taman
 
 /* ---------- Pohon, lampu, bangku, bunga, air mancur, gerbang ---------- */
 function pohon(x,z,skala=1){
   const g = new THREE.Group();
-  const batang = new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.3,1.6,8), bahan(0x92400e));
+  const batang = new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.3,1.6,8), bahan(0x6b4a2f));
   batang.position.y = 0.8; batang.castShadow = true; g.add(batang);
-  const daun = new THREE.Mesh(new THREE.SphereGeometry(1.5,14,12), bahan(0x16a34a));
+  const daun = new THREE.Mesh(new THREE.SphereGeometry(1.5,14,12), bahan(0x5f8f5a));
   daun.position.y = 2.7; daun.castShadow = true; g.add(daun);
   g.position.set(x,0,z); g.scale.setScalar(skala);
   scene.add(g);
@@ -363,10 +371,10 @@ function pohon(x,z,skala=1){
 
 function lampu(x,z){
   const g = new THREE.Group();
-  const tiang = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,3.6,8), bahan(0x374151));
+  const tiang = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,3.6,8), bahan(0x2f2f33));
   tiang.position.y = 1.8; tiang.castShadow = true; g.add(tiang);
   const bola = new THREE.Mesh(new THREE.SphereGeometry(0.32,12,10),
-    new THREE.MeshBasicMaterial({ color:0xfde68a }));
+    new THREE.MeshBasicMaterial({ color:0xf6e3b4 }));
   bola.position.y = 3.7; g.add(bola);
   g.position.set(x,0,z); scene.add(g);
 }
@@ -375,8 +383,8 @@ function lampu(x,z){
 
 function bangku(x,z,putar){
   const g = new THREE.Group();
-  g.add(kotak(2.4,0.18,0.7, 0x92400e, 0,0.55,0));
-  g.add(kotak(2.4,0.7,0.15, 0x92400e, 0,1.0,-0.3));
+  g.add(kotak(2.4,0.18,0.7, 0x8a6d4b, 0,0.55,0));
+  g.add(kotak(2.4,0.7,0.15, 0x8a6d4b, 0,1.0,-0.3));
   g.add(kotak(0.18,0.55,0.6, 0x374151, -1,0.28,0));
   g.add(kotak(0.18,0.55,0.6, 0x374151,  1,0.28,0));
   g.position.set(x,0,z); g.rotation.y = putar;
@@ -385,10 +393,10 @@ function bangku(x,z,putar){
 bangku(-6,-1, Math.PI/2); bangku(6,-1, -Math.PI/2);
 bangku(-6,14, Math.PI/2); bangku(6,14, -Math.PI/2);
 
-// Petak bunga warna-warni di taman
-const warnaBunga = [0xef4444,0xfacc15,0xec4899,0xffffff,0xf97316];
+// Petak bunga putih/emas lembut di taman
+const warnaBunga = [0xffffff,0xf3e5c3,0xd9b36c,0xe8dcc8];
 for (const [cx,cz] of [[-11,-10],[11,-10],[-11,19],[11,19]]){
-  bidang(5,2.4,cx,cz,0x7c4a21,0.06);
+  bidang(5,2.4,cx,cz,0x8a6d4b,0.06);
   for (let i=0;i<14;i++){
     const bunga = new THREE.Mesh(new THREE.SphereGeometry(0.22,8,6),
       bahan(warnaBunga[i % warnaBunga.length]));
@@ -401,13 +409,13 @@ for (const [cx,cz] of [[-11,-10],[11,-10],[-11,19],[11,19]]){
 const AIR_MANCUR = { x:0, z:-6, r:3.1 };
 {
   const g = new THREE.Group();
-  const bibir = new THREE.Mesh(new THREE.CylinderGeometry(3.1,3.3,0.8,24), bahan(0xd6d3cd));
+  const bibir = new THREE.Mesh(new THREE.CylinderGeometry(3.1,3.3,0.8,24), bahan(0xd8d2c6));
   bibir.position.y = 0.4; bibir.castShadow = true; bibir.receiveShadow = true; g.add(bibir);
-  const air = new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,0.25,24), bahan(0x38bdf8));
+  const air = new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,0.25,24), bahan(0x9fc6d4));
   air.position.y = 0.75; g.add(air);
-  const tiang = new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.5,2.2,12), bahan(0xd6d3cd));
+  const tiang = new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.5,2.2,12), bahan(0xd8d2c6));
   tiang.position.y = 1.6; tiang.castShadow = true; g.add(tiang);
-  const pancuran = new THREE.Mesh(new THREE.SphereGeometry(0.65,14,10), bahan(0x7dd3fc));
+  const pancuran = new THREE.Mesh(new THREE.SphereGeometry(0.65,14,10), bahan(0xc4dde6));
   pancuran.position.y = 2.9; g.add(pancuran);
   g.position.set(AIR_MANCUR.x, 0, AIR_MANCUR.z);
   scene.add(g);
@@ -431,7 +439,7 @@ function teksturPapan(teks, warnaPapan){
   return t;
 }
 
-const penanda = [];      // pin biru melayang (hanya gedung berlink yang tampil)
+const penanda = [];      // pin emas melayang (hanya gedung berlink yang tampil)
 const bisaDiketuk = [];  // grup gedung yang bisa diketuk
 
 function buatGedung(g){
@@ -441,10 +449,11 @@ function buatGedung(g){
 
   grup.add(kotak(LEBAR_GEDUNG, g.tinggi, KEDALAMAN, g.warna, 0, g.tinggi/2, 0));
   grup.add(kotak(LEBAR_GEDUNG+0.8, 0.7, KEDALAMAN+0.8, g.atap, 0, g.tinggi+0.35, 0));
-  grup.add(kotak(2.2, 3.4, 0.25, 0x78350f, 0, 1.7, depan + 0.13));                 // pintu
+  grup.add(kotak(2.2, 3.4, 0.25, 0x4a3524, 0, 1.7, depan + 0.13));                 // pintu
   grup.add(kotak(LEBAR_GEDUNG*0.8, 0.35, 1.6, g.atap, 0, 3.7, depan + 0.8));        // kanopi
+  grup.add(kotak(LEBAR_GEDUNG+0.15, 0.18, 0.12, 0xc9a227, 0, g.tinggi-0.45, depan + 0.07)); // lis emas
   for (const sx of [-1,1]) for (const sy of [0,1])                                  // jendela
-    grup.add(kotak(1.7, 1.7, 0.18, 0xbae6fd, sx*LEBAR_GEDUNG*0.3, 2.4 + sy*2.6, depan + 0.1));
+    grup.add(kotak(1.7, 1.7, 0.18, 0xb9cdd6, sx*LEBAR_GEDUNG*0.3, 2.4 + sy*2.6, depan + 0.1));
 
   // Papan nama billboard di atas atap: selalu menghadap kamera,
   // jadi nama gedung samping pun terbaca dari tampilan awal dan
@@ -457,13 +466,13 @@ function buatGedung(g){
   papan.raycast = () => {};   // ketukan ditangani kotak sentuh di bawah
   grup.add(papan);
 
-  // Penanda biru melayang — tampil hanya bila gedung sudah berlink
+  // Penanda emas melayang — tampil hanya bila gedung sudah berlink
   const pin = new THREE.Group();
-  const kepalaPin = new THREE.Mesh(new THREE.SphereGeometry(1.05,18,14), bahan(0x2563eb));
+  const kepalaPin = new THREE.Mesh(new THREE.SphereGeometry(1.05,18,14), bahan(0xc9a227));
   kepalaPin.castShadow = true; pin.add(kepalaPin);
   const lubang = new THREE.Mesh(new THREE.SphereGeometry(0.45,14,10), bahan(0xffffff));
   lubang.position.set(0, 0.1, 0.78); pin.add(lubang);
-  const ujung = new THREE.Mesh(new THREE.ConeGeometry(0.72,1.7,16), bahan(0x2563eb));
+  const ujung = new THREE.Mesh(new THREE.ConeGeometry(0.72,1.7,16), bahan(0xc9a227));
   ujung.rotation.x = Math.PI; ujung.position.y = -1.25; ujung.castShadow = true; pin.add(ujung);
   pin.position.set(0, g.tinggi + 4.9, 0);
   pin.userData = { yAwal: pin.position.y, fase: Math.random()*Math.PI*2 };
@@ -492,10 +501,10 @@ for (const g of data.gedung) buatGedung(g);
 // Gerbang di sisi terbuka huruf U
 {
   const g = new THREE.Group();
-  g.add(kotak(0.9,5.2,0.9, 0x1d4ed8, -4.2,2.6,0));
-  g.add(kotak(0.9,5.2,0.9, 0x1d4ed8,  4.2,2.6,0));
+  g.add(kotak(0.9,5.2,0.9, 0x2b2620, -4.2,2.6,0));
+  g.add(kotak(0.9,5.2,0.9, 0x2b2620,  4.2,2.6,0));
   const papan = new THREE.Mesh(new THREE.PlaneGeometry(8.6,1.9),
-    new THREE.MeshBasicMaterial({ map: teksturPapan('KotaKU', 0x1d4ed8), transparent:true }));
+    new THREE.MeshBasicMaterial({ map: teksturPapan('KotaKU', 0x2b2620), transparent:true }));
   papan.position.set(0, 5.6, 0);
   g.add(papan);
   g.position.set(0, 0, 44);
@@ -550,7 +559,7 @@ document.getElementById('editSimpan').addEventListener('click', () => {
   const namaBaru = elEditNama.value.trim();
   if (namaBaru) gedungEdit.nama = namaBaru;
   gedungEdit.link = rapikanLink(elEditLink.value);
-  // Perbarui papan nama + penanda biru
+  // Perbarui papan nama + penanda emas
   gedungEdit.papan.material.map.dispose();
   gedungEdit.papan.material.map = teksturPapan(gedungEdit.nama, gedungEdit.atap);
   gedungEdit.papan.material.needsUpdate = true;
@@ -580,11 +589,11 @@ elEditLatar.addEventListener('click', e => {
 
 /* ---------- Avatar balok ---------- */
 const avatar = new THREE.Group();
-const kakiKiri  = kotak(0.42,0.95,0.42, 0x1e40af, -0.26, 0.48, 0);
-const kakiKanan = kotak(0.42,0.95,0.42, 0x1e40af,  0.26, 0.48, 0);
-const badan     = kotak(1.05,1.15,0.6,  0x0ea5e9, 0, 1.55, 0);
-const lenganKiri  = kotak(0.34,1.0,0.34, 0x0284c7, -0.72, 1.55, 0);
-const lenganKanan = kotak(0.34,1.0,0.34, 0x0284c7,  0.72, 1.55, 0);
+const kakiKiri  = kotak(0.42,0.95,0.42, 0x2f2f33, -0.26, 0.48, 0);
+const kakiKanan = kotak(0.42,0.95,0.42, 0x2f2f33,  0.26, 0.48, 0);
+const badan     = kotak(1.05,1.15,0.6,  0xe8ddc8, 0, 1.55, 0);
+const lenganKiri  = kotak(0.34,1.0,0.34, 0xd9c9a8, -0.72, 1.55, 0);
+const lenganKanan = kotak(0.34,1.0,0.34, 0xd9c9a8,  0.72, 1.55, 0);
 const kepala    = kotak(0.85,0.85,0.85, 0xfcd9b8, 0, 2.6, 0);
 const rambut    = kotak(0.92,0.3,0.92,  0x3f2d20, 0, 3.08, 0);
 for (const [anggota, porosY] of [[kakiKiri,0.95],[kakiKanan,0.95],[lenganKiri,2.05],[lenganKanan,2.05]]){
@@ -603,7 +612,7 @@ let waktuMacet = 0;
 
 const penandaTujuan = new THREE.Mesh(
   new THREE.RingGeometry(0.55, 0.85, 32),
-  new THREE.MeshBasicMaterial({ color:0x2563eb, transparent:true, opacity:0.9, side:THREE.DoubleSide })
+  new THREE.MeshBasicMaterial({ color:0xc9a227, transparent:true, opacity:0.9, side:THREE.DoubleSide })
 );
 penandaTujuan.rotation.x = -Math.PI/2;
 penandaTujuan.position.y = 0.09;
@@ -919,7 +928,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', sesuaikanUk
 if (tg && tg.onEvent) { try { tg.onEvent('viewportChanged', sesuaikanUkuran); } catch(e){} }
 
 /* Pegangan untuk uji otomatis (tidak mengganggu pemakaian biasa) */
-window.__kotaku = { versi:'v4', avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
+window.__kotaku = { versi:'v5', avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
   get gedung(){ return data.gedung; },
   get data(){ return data; },
   get mode(){ return mode; },
