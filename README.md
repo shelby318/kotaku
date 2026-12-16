@@ -23,7 +23,7 @@ Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
   dan Toko C yang badannya sebelumnya terhalang gedung samping
   (laporan Martin 15 Des 2026 malam, diperbaiki di v4; yang diubah
   hanya tata letak + kamera awal, perilaku klik/link/edit tetap).
-- Penanda versi **v8** tampil kecil di header, supaya mudah
+- Penanda versi **v9** tampil kecil di header, supaya mudah
   memastikan versi terbaru yang terbuka (bukan cache lama).
 - **Tiga gedung terhubung**, berpenanda emas melayang:
   KANTOR → Virtual Office (https://t.me/virtual_office_id_bot),
@@ -37,16 +37,30 @@ Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
   gedung-gedung itu masih bawaan (nama Toko A/Gedung B, link
   kosong) otomatis diperbarui jadi Afafa Video/Etalase TikTok;
   nama/link hasil editan pemilik tidak ditimpa.
-- **Palet elegan (v5, 16 Des 2026):** gedung putih krem/abu
-  lembut/cokelat kayu dengan aksen emas/hitam, taman hijau
-  tenang — mengganti warna-warni v4 yang dinilai Martin norak
-  dan kurang mewah. Hanya warna/tampilan yang berubah; tata
-  letak, kontrol, edit, dan link tetap. Warna data tersimpan
-  lama otomatis mengikuti palet baru (nama/link tidak disentuh).
+- **Tampilan modern minimalis (v9, 16 Des 2026):** Martin
+  memilih contoh 2 dari tiga gambar konsep — putih abu kaca
+  hitam. Gedung dinding putih/abu terang dengan etalase kaca
+  besar berbingkai hitam dua lantai (kilau pantulan, jeruji,
+  ambang), atap datar berparapet dengan garis emas tipis,
+  pintu kayu gelap daun ganda bergagang emas, kanopi tipis,
+  pilaster sudut, lampu dinding, semak pot, jendela samping
+  dan lantai atas berbingkai hitam, papan nama hitam huruf
+  emas. Ukuran gedung bervariasi sedikit per slot supaya
+  tidak seragam kotak. Taman rapi: pelataran batu terang,
+  jalan setapak batu bergaris emas, pagar tanaman, petak
+  bunga putih, air mancur batu terang berlis emas, lampu
+  bollard hitam, bangku palang kayu gelap, siluet kota jauh
+  berkabut, cahaya pagi cerah, kamera awal lebih dekat.
+  Mengganti tampilan v8 yang dinilai Martin kurang mewah
+  seperti AI slop — bentuknya yang diubah, bukan hanya warna.
+  Hasil asli di HP lebih sederhana dari gambar konsep.
+  Tata letak, kontrol, edit, dan link tidak berubah; data
+  tersimpan lama mengikuti tampilan baru (nama/link dan
+  kepemilikan tidak disentuh).
 - **NPC berjalan-jalan (v7, 16 Des 2026):** 8 warga kota
   sederhana berjalan menyusuri jalan setapak taman dan depan
   gedung, bolak-balik/memutar dengan ayunan kaki/tangan,
-  pakaian warna elegan mengikuti palet gedung, supaya kota
+  pakaian netral modern (putih, abu, hitam, cokelat), supaya kota
   kelihatan hidup. NPC hanya hiasan: tidak menghalangi klik
   gedung, tidak menembus gedung/air mancur, geometri balok
   ringan di HP.
