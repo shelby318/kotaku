@@ -92,7 +92,7 @@
 <div id="layar"></div>
 
 <div id="header">
-  <h1>🏙️ KotaKU <span id="versi">v6</span></h1>
+  <h1>🏙️ KotaKU <span id="versi">v7</span></h1>
   <p>Ketuk untuk jalan • Geser putar kamera • Cubit zoom</p>
 </div>
 <div id="mode"></div>
@@ -122,7 +122,7 @@
 
 <div id="pembuka">
   <h1>🏙️ KotaKU</h1>
-  <p>Kota kecilmu sedang dibangun… (v6)</p>
+  <p>Kota kecilmu sedang dibangun… (v7)</p>
 </div>
 <script>
   // Pengaman: layar pembuka tidak boleh menelan sentuhan selamanya
@@ -625,6 +625,114 @@ avatar.position.set(0, 0, 15);   // mulai di taman, dekat gerbang
 avatar.rotation.y = Math.PI;     // menghadap deretan gedung belakang
 scene.add(avatar);
 
+/* ---------- NPC berjalan-jalan (v7, permintaan Martin 16 Des 2026) ----------
+   Warga kota sederhana supaya kota kelihatan hidup: berjalan
+   menyusuri jalan setapak taman dan depan gedung, berputar arah
+   dengan halus di titik balik, kaki/tangan berayun seperti avatar.
+   Pakaian warna elegan mengikuti palet gedung (krem, abu, cokelat
+   kayu, hitam, emas). NPC hanya hiasan hidup: tidak masuk daftar
+   bisaDiketuk, jadi ketukan gedung/tanah tidak terhalang NPC.
+   Rute dipilih di jalan setapak yang sudah ada, jauh dari badan
+   gedung dan air mancur, jadi NPC tidak menembus apa pun.
+   Geometri balok sederhana sama seperti avatar, ringan di HP. */
+function buatOrang(warnaBaju, warnaCelana, warnaRambut){
+  const orang = new THREE.Group();
+  const kKiri  = kotak(0.42,0.95,0.42, warnaCelana, -0.26, 0.48, 0);
+  const kKanan = kotak(0.42,0.95,0.42, warnaCelana,  0.26, 0.48, 0);
+  const bdn    = kotak(1.05,1.15,0.6,  warnaBaju, 0, 1.55, 0);
+  const lKiri  = kotak(0.34,1.0,0.34,  warnaBaju, -0.72, 1.55, 0);
+  const lKanan = kotak(0.34,1.0,0.34,  warnaBaju,  0.72, 1.55, 0);
+  const kpl    = kotak(0.85,0.85,0.85, 0xfcd9b8, 0, 2.6, 0);
+  const rmb    = kotak(0.92,0.3,0.92,  warnaRambut, 0, 3.08, 0);
+  for (const [anggota, porosY] of [[kKiri,0.95],[kKanan,0.95],[lKiri,2.05],[lKanan,2.05]]){
+    anggota.geometry.translate(0, -(porosY - anggota.position.y), 0);
+    anggota.position.y = porosY;
+  }
+  orang.add(kKiri,kKanan,bdn,lKiri,lKanan,kpl,rmb);
+  orang.userData.anggota = { kKiri, kKanan, lKiri, lKanan };
+  return orang;
+}
+/* Rute NPC: titik-titik jalan setapak.
+   - keliling: memutar taman lewat depan gedung (loop)
+   - airMancur: memutar kecil mengelilingi air mancur (loop)
+   - bolakBalik: menyusuri jalan tengah/melintang lalu kembali */
+const RUTE_NPC = [
+  { titik:[[-21,-17.8],[21,-17.8],[21,30],[-21,30]], loop:true },        // keliling taman
+  { titik:[[19.5,28],[-19.5,28],[-19.5,-16],[19.5,-16]], loop:true },    // keliling arah sebaliknya
+  { titik:[[-5,-11.5],[5,-11.5],[5,-0.5],[-5,-0.5]], loop:true },        // mengelilingi air mancur
+  { titik:[[1.3,38],[1.3,-0.5],[5,-6],[1.3,-11.5],[1.3,-16]] },            // jalan tengah, memutar sisi timur air mancur
+  { titik:[[-1.3,-16],[-1.3,-11.5],[-5,-6],[-1.3,-0.5],[-1.3,36]] },      // jalan tengah, memutar sisi barat air mancur
+  { titik:[[-17,13.2],[17,13.2]] },                                        // jalan melintang taman
+  { titik:[[16,10.8],[-16,10.8]] },                                        // melintang arah sebaliknya
+  { titik:[[-17,-16.2],[17,-16.2]] },                                      // depan deretan gedung belakang
+];
+const PAKAIAN_NPC = [ // [baju, celana, rambut] elegan: krem, abu, kayu, hitam, emas
+  [0x2f2f33,0x6b5844,0x1f1a16],[0xe8ddc8,0x2f2f33,0x3f2d20],
+  [0x8a6d4b,0xf1ece1,0x2b2620],[0xd9d2c4,0x4a4238,0x1f1a16],
+  [0xc9a227,0x2b2620,0x3f2d20],[0xf5efe3,0x8a6d4b,0x6b4a2f],
+  [0x4a4238,0xd9d2c4,0x1f1a16],[0xa17c4f,0x35322e,0x2b2620],
+];
+const npc = RUTE_NPC.map((rute, i) => {
+  const [baju, celana, rambutNpc] = PAKAIAN_NPC[i % PAKAIAN_NPC.length];
+  const orang = buatOrang(baju, celana, rambutNpc);
+  const skala = 0.92 + (i % 4) * 0.045;          // tinggi sedikit berbeda
+  orang.scale.setScalar(skala);
+  // Mulai di titik rute yang berbeda-beda supaya tidak bergerombol
+  const mulai = i % rute.titik.length;
+  const [mx, mz] = rute.titik[mulai];
+  orang.position.set(mx, 0, mz);
+  scene.add(orang);
+  // Di ujung rute bolak-balik, arah awal harus kembali, bukan
+  // melompat lurus ke titik pertama menembus air mancur/gedung.
+  const diUjung = !rute.loop && mulai === rute.titik.length - 1;
+  return { orang, rute,
+           tujuan: diUjung ? mulai - 1 : (mulai + 1) % rute.titik.length,
+           arah: diUjung ? -1 : 1,
+           kecepatan: 1.9 + (i % 4) * 0.35, ayun: i * 1.7, jeda: 0 };
+});
+function perbaruiNPC(dt){
+  for (const n of npc){
+    const { kKiri, kKanan, lKiri, lKanan } = n.orang.userData.anggota;
+    if (n.jeda > 0){   // berhenti sebentar di titik balik, seperti orang santai
+      n.jeda -= dt;
+      kKiri.rotation.x = kKanan.rotation.x = lKiri.rotation.x = lKanan.rotation.x = 0;
+      n.orang.position.y = 0;
+      continue;
+    }
+    const [tx, tz] = n.rute.titik[n.tujuan];
+    const dx = tx - n.orang.position.x, dz = tz - n.orang.position.z;
+    const jarak = Math.hypot(dx, dz);
+    if (jarak < 0.35){
+      // Sampai titik balik: lanjut titik berikutnya (loop) atau
+      // berbalik arah (bolak-balik), kadang jeda sebentar.
+      if (n.rute.loop) n.tujuan = (n.tujuan + 1) % n.rute.titik.length;
+      else {
+        n.tujuan += n.arah;
+        if (n.tujuan >= n.rute.titik.length || n.tujuan < 0){
+          n.arah *= -1;
+          n.tujuan += n.arah * 2;
+          n.jeda = 0.8 + (n.kecepatan % 1);   // jeda singkat di ujung jalan
+        }
+      }
+      continue;
+    }
+    const langkah = Math.min(n.kecepatan * dt, jarak);
+    n.orang.position.x += dx / jarak * langkah;
+    n.orang.position.z += dz / jarak * langkah;
+    // Putar arah dengan halus menuju arah jalan
+    const hadapTarget = Math.atan2(dx, dz);
+    let selisih = hadapTarget - n.orang.rotation.y;
+    while (selisih > Math.PI) selisih -= Math.PI*2;
+    while (selisih < -Math.PI) selisih += Math.PI*2;
+    n.orang.rotation.y += selisih * Math.min(1, dt*4);
+    n.ayun += dt * n.kecepatan * 3.4;
+    const s = Math.sin(n.ayun) * 0.55;
+    kKiri.rotation.x = s;  kKanan.rotation.x = -s;
+    lKiri.rotation.x = -s*0.8; lKanan.rotation.x = s*0.8;
+    n.orang.position.y = Math.abs(Math.cos(n.ayun)) * 0.06;
+  }
+}
+
 /* ---------- Kontrol: ketuk untuk jalan + keyboard ---------- */
 const BATAS = { x:34, zMin:-34, zMaks:48 };
 let tujuanJalan = null;
@@ -899,6 +1007,7 @@ function putar(){
   const dt = Math.min(jam.getDelta(), 0.1);
   const t = jam.elapsedTime;
   perbaruiAvatar(dt);
+  perbaruiNPC(dt);
   for (const pin of penanda){
     if (!pin.visible) continue;
     pin.position.y = pin.userData.yAwal + Math.sin(t*2 + pin.userData.fase) * 0.35;
@@ -948,7 +1057,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', sesuaikanUk
 if (tg && tg.onEvent) { try { tg.onEvent('viewportChanged', sesuaikanUkuran); } catch(e){} }
 
 /* Pegangan untuk uji otomatis (tidak mengganggu pemakaian biasa) */
-window.__kotaku = { versi:'v6', avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
+window.__kotaku = { versi:'v7', npc, avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
   get gedung(){ return data.gedung; },
   get data(){ return data; },
   get mode(){ return mode; },

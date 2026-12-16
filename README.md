@@ -23,7 +23,7 @@ Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
   dan Toko C yang badannya sebelumnya terhalang gedung samping
   (laporan Martin 15 Des 2026 malam, diperbaiki di v4; yang diubah
   hanya tata letak + kamera awal, perilaku klik/link/edit tetap).
-- Penanda versi **v6** tampil kecil di header, supaya mudah
+- Penanda versi **v7** tampil kecil di header, supaya mudah
   memastikan versi terbaru yang terbuka (bukan cache lama).
 - **Dua gedung terhubung**, berpenanda emas melayang:
   KANTOR → Virtual Office (https://t.me/virtual_office_id_bot),
@@ -39,6 +39,13 @@ Satu file mandiri: `index.html` (Three.js dari CDN, ringan di HP Android).
   dan kurang mewah. Hanya warna/tampilan yang berubah; tata
   letak, kontrol, edit, dan link tetap. Warna data tersimpan
   lama otomatis mengikuti palet baru (nama/link tidak disentuh).
+- **NPC berjalan-jalan (v7, 16 Des 2026):** 8 warga kota
+  sederhana berjalan menyusuri jalan setapak taman dan depan
+  gedung, bolak-balik/memutar dengan ayunan kaki/tangan,
+  pakaian warna elegan mengikuti palet gedung, supaya kota
+  kelihatan hidup. NPC hanya hiasan: tidak menghalangi klik
+  gedung, tidak menembus gedung/air mancur, geometri balok
+  ringan di HP.
 - Sisanya **gedung kosong siap edit**: Gedung B, Toko C, dst.
   Tanpa nama aplikasi siapa pun, kecuali Afafa Video di atas
   atas permintaan Martin sendiri. Papan nama menampilkan nama
