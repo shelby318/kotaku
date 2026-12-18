@@ -43,6 +43,35 @@
     font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(20,22,26,.35)}
   #bagikanKota:active{background:#f4ecd9}
 
+  /* Tombol Buat Kota Saya / Kota Saya (pengunjung, kanan bawah) */
+  #buatKotaSaya{position:fixed;right:16px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:11;
+    background:#14161a;color:#fff;border:1px solid #d4af5f;border-radius:999px;padding:13px 20px;
+    font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(20,22,26,.45);display:none}
+  #buatKotaSaya:active{background:#2c2f36}
+
+  /* Layar gerbang: memuat / buat kota / pesan server (v13) */
+  #gerbang{position:fixed;inset:0;background:rgba(20,22,26,.45);z-index:16;
+    display:none;align-items:center;justify-content:center;padding:18px}
+  #gerbang.tampil{display:flex}
+  #gerbangKotak{background:#fff;width:min(92vw,400px);border-radius:22px;
+    padding:24px 22px calc(22px + env(safe-area-inset-bottom));
+    box-shadow:0 18px 50px rgba(20,22,26,.4);text-align:center}
+  #gerbangKotak h2{font-size:21px;color:#14161a;margin-bottom:8px}
+  #gerbangKotak p{font-size:14px;color:#475569;line-height:1.5;margin-bottom:12px}
+  #gerbangKotak label{display:block;text-align:left;font-size:13px;font-weight:700;
+    color:#475569;margin:10px 0 5px}
+  #gerbangKotak input{width:100%;border:2px solid #cbd5e1;border-radius:12px;
+    padding:12px 14px;font-size:16px;color:#0f172a;outline:none;background:#f8fafc}
+  #gerbangKotak input:focus{border-color:#d4af5f;background:#fff}
+  #gerbangUtama{background:#14161a;color:#fff;border:0;border-radius:999px;width:100%;
+    padding:14px 20px;font-size:15px;font-weight:800;cursor:pointer;margin-top:16px;
+    box-shadow:0 4px 14px rgba(20,22,26,.4)}
+  #gerbangUtama:active{background:#2c2f36}
+  #gerbangUtama:disabled{opacity:.5;cursor:default}
+  #gerbangKedua{background:#f1f5f9;color:#475569;border:0;border-radius:999px;width:100%;
+    padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer;margin-top:10px;display:none}
+  #gerbangGalat{color:#b91c1c;font-size:13px;font-weight:700;min-height:18px;margin-top:10px}
+
   /* Pemberitahuan singkat */
   #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));
     transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:14;
@@ -51,18 +80,6 @@
     box-shadow:0 10px 30px rgba(20,22,26,.35);transition:all .25s ease}
   #toast.tampil{transform:translate(-50%,0);opacity:1}
 
-  /* Banner klaim pemilik (pertama kali dibuka di Telegram) */
-  #klaim{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));
-    transform:translateX(-50%);z-index:12;background:#fff;border-radius:18px;
-    padding:14px 18px;box-shadow:0 10px 30px rgba(20,22,26,.3);text-align:center;
-    width:min(88vw,340px);display:none}
-  #klaim p{font-size:14px;color:#334155;margin-bottom:10px}
-  #klaim button{background:#14161a;color:#fff;border:0;border-radius:999px;
-    padding:12px 24px;font-size:15px;font-weight:800;cursor:pointer;width:100%}
-  #klaim button:active{background:#2c2f36}
-  #klaim.denyut{animation:denyutKlaim .45s ease 3}
-  @keyframes denyutKlaim{0%,100%{transform:translateX(-50%) scale(1)}
-    50%{transform:translateX(-50%) scale(1.07);box-shadow:0 0 0 6px rgba(212,175,95,.55)}}
 
   /* Menu edit gedung (khusus pemilik) */
   #editLatar{position:fixed;inset:0;background:rgba(20,22,26,.45);z-index:15;
@@ -102,17 +119,27 @@
 <div id="layar"></div>
 
 <div id="header">
-  <h1><span class="bendera"></span>KotaKU <span id="versi">v12</span></h1>
+  <h1><span class="bendera"></span>KotaKU <span id="versi">v13</span></h1>
   <p>Ketuk untuk jalan • Geser putar kamera • Cubit zoom</p>
 </div>
 <div id="mode"></div>
 <button id="tambahGedung">＋ Tambah Gedung</button>
 <button id="bagikanKota">Bagikan Kota</button>
+<button id="buatKotaSaya">Buat Kota Saya</button>
 <div id="toast"></div>
 
-<div id="klaim">
-  <p>Kota ini belum ada pemiliknya. Klaim sebagai pemilik untuk mengedit gedung dan menghubungkan link usaha Anda.</p>
-  <button id="klaimTombol">Klaim sebagai Pemilik</button>
+<div id="gerbang">
+  <div id="gerbangKotak">
+    <h2 id="gerbangJudul">Memuat kota…</h2>
+    <p id="gerbangIsi">Sebentar, kota sedang disiapkan.</p>
+    <div id="gerbangForm" style="display:none">
+      <label for="namaKotaInput">Nama kota / usaha Anda</label>
+      <input id="namaKotaInput" type="text" maxlength="60" placeholder="Mis. Warung Berkah">
+    </div>
+    <button id="gerbangUtama" style="display:none">Buat Kota Saya</button>
+    <button id="gerbangKedua">Kembali</button>
+    <div id="gerbangGalat"></div>
+  </div>
 </div>
 
 <div id="editLatar">
@@ -133,7 +160,7 @@
 
 <div id="pembuka">
   <h1><span class="bendera"></span>KotaKU</h1>
-  <p>Masuk kota, klik gedung, langsung ke usaha pemiliknya. (v12)</p>
+  <p>Masuk kota, klik gedung, langsung ke usaha pemiliknya. (v13)</p>
 </div>
 <script>
   // Pengaman: layar pembuka tidak boleh menelan sentuhan selamanya
@@ -191,11 +218,14 @@ import * as THREE from 'three';
    bukan hanya warna (tampilan lama dinilai AI slop).
    Hasil asli di HP lebih sederhana dari gambar konsep.
 
-   PENYIMPANAN TAHAP INI: localStorage perangkat pemilik.
-   Editan tersimpan di perangkat itu saja; pengunjung di
-   perangkat lain BELUM melihat editan sampai ada server
-   bersama (tahap berikutnya, pola Supabase seperti
-   Virtual Office). Jangan mengklaim sebaliknya.
+   PENYIMPANAN v13: server bersama Supabase (Edge Function
+   kotaku-api), pola Virtual Office. Tiap pemilik punya kode
+   kota + link undangan startapp; pengunjung undangan membaca
+   kota pemilik, yang masuk langsung diarahkan membuat kota
+   sendiri. localStorage lama hanya untuk migrasi sekali.
+   BELUM DITERBITKAN sampai migrasi + secret + deploy selesai;
+   bila server belum terpasang halaman menampilkan pesan jujur,
+   bukan diam-diam kembali ke localStorage.
    ============================================================ */
 
 /* Slot posisi gedung mengelilingi huruf U.
@@ -242,98 +272,36 @@ const PALET = [ // [dinding, papan] modern minimalis: putih/abu terang, papan hi
 ];
 const namaKosong = i => (i % 2 === 0 ? 'Toko ' : 'Gedung ') + String.fromCharCode(65 + i);
 
-/* Gedung awal: KANTOR terhubung Virtual Office, gedung kosong
-   pertama (dulu Toko A, slot 0) menjadi Afafa Video terhubung
-   YouTube, gedung kosong berikutnya (dulu Gedung B, slot 2)
-   menjadi Etalase TikTok terhubung etalase TikTok Martin,
-   keduanya atas permintaan Martin 16 Des 2026, sisanya kosong
-   siap edit. Hanya 6 gedung terisi di awal (deretan belakang
-   penuh + sepasang gedung samping pertama) supaya dari kamera
-   awal layar portrait badan + papan nama semua gedung awal
-   terlihat utuh; 6 slot lain menunggu fitur Tambah Gedung.
-   Gedung belakang lebih tinggi dari gedung samping.
-   hurufBerikut tetap 5 supaya gedung tambahan berikutnya
-   bernama Gedung F, tidak mengulang huruf gedung awal. */
-const LINK_AFAFA = 'https://www.youtube.com/@afafaaivideo';
-const LINK_ETALASE_TIKTOK = 'https://vt.tokopedia.com/t/ZS9aMU9Rp4EL9-eudv2/';
-function dataAwal(){
-  const gedung = [{ slot:1, nama:'KANTOR', link:'https://t.me/virtual_office_id_bot',
-                    warna:0xf7f7f5, atap:0x17181a, tinggi:UKURAN_SLOT[1].tinggi }];
-  let huruf = 0;
-  for (const slot of [0,2,3,4,8]){
+/* Gedung template untuk pemilik baru: 6 gedung KOSONG siap edit
+   (Toko A, Gedung B, dst.), tanpa nama aplikasi siapa pun.
+   Gedung bawaan kota lama (KANTOR/Afafa Video/Etalase TikTok) hanya
+   masuk lewat migrasi data localStorage perangkat pemiliknya saat
+   ia pertama kali membuat kota di server (lihat dataLama di bawah).
+   hurufBerikut 6 supaya gedung tambahan berikutnya bernama Toko G. */
+function dataTemplateKosong(){
+  const gedung = [0,1,2,3,4,8].map((slot, huruf) => {
     const [warna,atap] = PALET[huruf % PALET.length];
-    const bawaan = slot === 0 ? { nama:'Afafa Video', link:LINK_AFAFA }
-      : slot === 2 ? { nama:'Etalase TikTok', link:LINK_ETALASE_TIKTOK }
-      : { nama:namaKosong(huruf), link:'' };
-    gedung.push({ slot, nama: bawaan.nama,
-                  link: bawaan.link, warna, atap,
-                  tinggi: UKURAN_SLOT[slot].tinggi });
-    huruf++;
-  }
-  return { pemilikId:null, hurufBerikut:huruf, gedung };
+    return { slot, nama:namaKosong(huruf), link:'', warna, atap,
+             tinggi:UKURAN_SLOT[slot].tinggi };
+  });
+  return { pemilikId:null, hurufBerikut:6, gedung };
 }
 
-/* ---------- Penyimpanan lokal ---------- */
+/* ---------- Data lama localStorage (hanya untuk migrasi) ----------
+   v13: sumber data adalah server bersama (Supabase). Data lama
+   v12 ke bawah dibaca sekali untuk dipindah saat pemiliknya membuat
+   kota server pertama kali; sesudah itu tidak dipakai lagi. */
 const KUNCI_SIMPAN = 'kotaku-data-v1';
-let data = dataAwal();
+let data = dataTemplateKosong();
+let dataLama = null;
 try {
   const tersimpan = JSON.parse(localStorage.getItem(KUNCI_SIMPAN) || 'null');
   if (tersimpan && Array.isArray(tersimpan.gedung) && tersimpan.gedung.length &&
-      tersimpan.gedung.every(g => SLOT[g.slot] && typeof g.nama === 'string')){
-    // Data lama yang belum pernah diedit pemilik (semua nama/link
-    // masih bawaan) diganti tata letak awal terbaru, kepemilikan
-    // dipertahankan. Data yang sudah diedit tidak disentuh.
-    const namaBawaan = new Set(['KANTOR']);
-    for (let i=0;i<12;i++) namaBawaan.add(namaKosong(i));
-    const belumDiedit = tersimpan.gedung.every(g =>
-      namaBawaan.has(g.nama) &&
-      (!g.link || g.link === 'https://t.me/virtual_office_id_bot'));
-    if (belumDiedit){
-      data = dataAwal();
-      data.pemilikId = tersimpan.pemilikId || null;
-    } else data = tersimpan;
-  }
+      tersimpan.gedung.every(g => SLOT[g.slot] && typeof g.nama === 'string'))
+    dataLama = tersimpan;
 } catch(e){}
-/* Migrasi v6: gedung slot 0 yang masih bawaan lama (nama
-   'Toko A', link kosong) diperbarui jadi Afafa Video, termasuk
-   bila gedung lain sudah diedit pemilik. Nama/link hasil
-   editan pemilik di slot 0 tidak ditimpa, kepemilikan dan
-   gedung lain tidak disentuh. */
-{
-  const slotAwal = data.gedung.find(g => g.slot === 0);
-  if (slotAwal && slotAwal.nama === 'Toko A' && !slotAwal.link){
-    slotAwal.nama = 'Afafa Video';
-    slotAwal.link = LINK_AFAFA;
-  }
-}
-/* Migrasi v8: gedung slot 2 yang masih bawaan lama (nama
-   'Gedung B', link kosong) diperbarui jadi Etalase TikTok,
-   termasuk bila gedung lain sudah diedit pemilik. Nama/link
-   hasil editan pemilik di slot 2 tidak ditimpa, kepemilikan
-   dan gedung lain tidak disentuh. */
-{
-  const slotEtalase = data.gedung.find(g => g.slot === 2);
-  if (slotEtalase && slotEtalase.nama === 'Gedung B' && !slotEtalase.link){
-    slotEtalase.nama = 'Etalase TikTok';
-    slotEtalase.link = LINK_ETALASE_TIKTOK;
-  }
-}
-data.gedung.forEach((g,i)=>{
-  // Tampilan mengikuti gaya terbaru; nama/link/kepemilikan utuh.
-  const [warna,atap] = PALET[i % PALET.length];
-  g.warna = warna; g.atap = atap;
-  if (UKURAN_SLOT[g.slot]) g.tinggi = UKURAN_SLOT[g.slot].tinggi;
-});
-function simpanData(){
-  try {
-    const bersih = { pemilikId:data.pemilikId, hurufBerikut:data.hurufBerikut,
-      gedung: data.gedung.map(g => ({ slot:g.slot, nama:g.nama, link:g.link,
-        warna:g.warna, atap:g.atap, tinggi:g.tinggi })) };
-    localStorage.setItem(KUNCI_SIMPAN, JSON.stringify(bersih));
-  } catch(e){}
-}
 
-/* ---------- Telegram Mini App + kepemilikan ---------- */
+/* ---------- Telegram Mini App + server bersama (v13) ---------- */
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { try {
   tg.ready(); tg.expand();
@@ -342,16 +310,43 @@ if (tg) { try {
 } catch(e){} }
 const idTelegram = tg && tg.initDataUnsafe && tg.initDataUnsafe.user
   ? tg.initDataUnsafe.user.id : null;
+/* Kode undangan dari link t.me/kotaku_id_bot?startapp=<kode-kota>.
+   Server tetap mengambil start_param dari initData tervalidasi;
+   nilai ini hanya petunjuk awal untuk frontend. */
+const kodeUndanganAwal = (() => {
+  const dariTg = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+  if (dariTg) return String(dariTg);
+  try {
+    const p = new URLSearchParams(location.search);
+    return p.get('startapp') || p.get('tgWebAppStartParam') || '';
+  } catch(e){ return ''; }
+})();
 
-/* Mode:
-   - Di Telegram, pemilik dikenali dari id akun Telegram.
-     Belum ada pemilik -> mode 'klaim' (tombol klaim tampil,
-     pengunjung pertama yang mengklaim jadi pemilik).
-   - Di luar Telegram (browser biasa) = mode pemilik untuk
-     pengujian. Lihat README. */
-let mode = !idTelegram ? 'pemilik'
-  : !data.pemilikId ? 'klaim'
-  : data.pemilikId === idTelegram ? 'pemilik' : 'pengunjung';
+const KOTAKU_API_URL =
+  'https://zmtnggwlcegnxfpqpsua.supabase.co/functions/v1/kotaku-api';
+/* Publishable key proyek Supabase (kunci publik, pola Virtual Office);
+   bukan secret. Secret hanya di environment Edge Function. */
+const KOTAKU_ANON_KEY = 'sb_publishable_ZESWBG-xmAPsvjZlwhXoIA_y6TEF40a';
+async function apiKota(action, payload = {}){
+  const res = await fetch(KOTAKU_API_URL, { method:'POST',
+    headers:{ 'content-type':'application/json', apikey:KOTAKU_ANON_KEY },
+    body: JSON.stringify({ initData: tg ? tg.initData : '', action, payload }) });
+  const hasil = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(hasil.error || ('HTTP_' + res.status));
+  return hasil;
+}
+
+/* Mode v13:
+   - 'memuat'     : menunggu jawaban server.
+   - 'pemilik'    : melihat kota sendiri, bisa mengedit + membagikan.
+   - 'pengunjung' : melihat kota orang lain dari link undangan,
+                    hanya membaca, ada tombol Buat Kota Saya.
+   - 'buat'       : layar buat kota/profil usaha sendiri.
+   - 'galat'      : server belum terpasang/tidak terjangkau, pesan
+                    jujur tampil, TIDAK kembali ke localStorage. */
+let mode = 'memuat';
+let kotaSaya = null;    // kota milik akun Telegram ini (dari server)
+let kotaTampil = null;  // kota yang sedang ditampilkan
 const pemilik = () => mode === 'pemilik';
 
 function bukaLink(link){
@@ -364,31 +359,235 @@ function rapikanLink(link){
   if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
   return link;
 }
+const linkUndangan = kode => 'https://t.me/kotaku_id_bot?startapp=' + kode;
 
-/* ---------- UI: mode, klaim, toast ---------- */
+/* ---------- UI: mode, gerbang, toast ---------- */
 const elMode = document.getElementById('mode');
 const elTambah = document.getElementById('tambahGedung');
-const elKlaim = document.getElementById('klaim');
+const elBagikan = document.getElementById('bagikanKota');
+const elBuatKotaSaya = document.getElementById('buatKotaSaya');
 const elToast = document.getElementById('toast');
 let toastSampai = 0;
 function toast(pesan){
   elToast.textContent = pesan;
   elToast.classList.add('tampil');
-  toastSampai = performance.now() + 2600;
+  toastSampai = performance.now() + 3200;
 }
 function perbaruiModeUI(){
-  elMode.style.display = mode === 'klaim' ? 'none' : 'block';
-  elMode.textContent = pemilik() ? 'Pemilik' : 'Pengunjung';
+  const namaKota = kotaTampil ? kotaTampil.nama_kota : '';
+  elMode.style.display = (mode === 'pemilik' || mode === 'pengunjung')
+    ? 'block' : 'none';
+  elMode.textContent = (pemilik() ? 'Pemilik' : 'Pengunjung') +
+    (namaKota ? ' • ' + namaKota : '');
   elTambah.style.display = pemilik() ? 'block' : 'none';
-  elKlaim.style.display = mode === 'klaim' ? 'block' : 'none';
+  // Bagikan Kota hanya untuk kota sendiri yang sedang dibuka pemilik.
+  elBagikan.style.display = (pemilik() && kotaSaya) ? 'block' : 'none';
+  // Pengunjung kota orang lain: jalan membuat/membuka kota sendiri.
+  elBuatKotaSaya.style.display = mode === 'pengunjung' ? 'block' : 'none';
+  elBuatKotaSaya.textContent = kotaSaya ? 'Kota Saya' : 'Buat Kota Saya';
 }
-document.getElementById('klaimTombol').addEventListener('click', () => {
-  if (!idTelegram) return;
-  data.pemilikId = idTelegram;
-  mode = 'pemilik';
-  simpanData(); perbaruiModeUI();
-  toast('Anda sekarang pemilik kota ini. Ketuk gedung untuk mengeditnya.');
+
+/* Layar gerbang: memuat / buat kota / pesan jujur. */
+const elGerbang = document.getElementById('gerbang');
+const elGerbangJudul = document.getElementById('gerbangJudul');
+const elGerbangIsi = document.getElementById('gerbangIsi');
+const elGerbangForm = document.getElementById('gerbangForm');
+const elNamaKotaInput = document.getElementById('namaKotaInput');
+const elGerbangUtama = document.getElementById('gerbangUtama');
+const elGerbangKedua = document.getElementById('gerbangKedua');
+const elGerbangGalat = document.getElementById('gerbangGalat');
+let aksiGerbangUtama = null, aksiGerbangKedua = null;
+function tampilGerbang(pilihan){
+  elGerbangJudul.textContent = pilihan.judul;
+  elGerbangIsi.textContent = pilihan.isi;
+  elGerbangForm.style.display = pilihan.form ? 'block' : 'none';
+  elGerbangUtama.style.display = pilihan.teksUtama ? 'block' : 'none';
+  elGerbangUtama.textContent = pilihan.teksUtama || '';
+  elGerbangUtama.disabled = false;
+  aksiGerbangUtama = pilihan.aksiUtama || null;
+  elGerbangKedua.style.display = pilihan.teksKedua ? 'block' : 'none';
+  elGerbangKedua.textContent = pilihan.teksKedua || '';
+  aksiGerbangKedua = pilihan.aksiKedua || null;
+  elGerbangGalat.textContent = '';
+  elGerbang.classList.add('tampil');
+}
+function sembunyiGerbang(){ elGerbang.classList.remove('tampil'); }
+elGerbangUtama.addEventListener('click', () => {
+  if (aksiGerbangUtama) aksiGerbangUtama();
 });
+elGerbangKedua.addEventListener('click', () => {
+  if (aksiGerbangKedua) aksiGerbangKedua();
+});
+
+/* ---------- Menerapkan kota dari server ---------- */
+function normalisasiGedung(daftar){
+  return (Array.isArray(daftar) ? daftar : []).map((g, i) => {
+    const [warna,atap] = PALET[i % PALET.length];
+    return { slot:g.slot, nama:g.nama, link:g.link || '', warna, atap,
+             tinggi: UKURAN_SLOT[g.slot] ? UKURAN_SLOT[g.slot].tinggi : 7 };
+  });
+}
+function terapkanKota(kota, modeBaru){
+  kotaTampil = kota;
+  mode = modeBaru;
+  data = { pemilikId: modeBaru === 'pemilik' ? idTelegram : null,
+           hurufBerikut: kota.huruf_berikut ?? 6,
+           gedung: normalisasiGedung(kota.gedung) };
+  bangunUlangGedung();
+  sembunyiGerbang();
+  perbaruiModeUI();
+}
+function dataLamaSiapMigrasi(){
+  return !!(dataLama && idTelegram && dataLama.pemilikId === idTelegram);
+}
+function tampilFormBuatKota(bisaKembali){
+  mode = 'buat';
+  perbaruiModeUI();
+  const migrasi = dataLamaSiapMigrasi();
+  tampilGerbang({
+    judul: 'Buat Kota Saya',
+    isi: 'Beri nama kota atau usaha Anda. Sesudah dibuat, Anda masuk ' +
+      'sebagai pemilik: ketuk gedung untuk memasang link usaha, lalu ' +
+      'bagikan link undangan kota Anda.' +
+      (migrasi ? ' Data kota lama di perangkat ini akan dipindah ke ' +
+        'kota server Anda.' : ''),
+    form: true,
+    teksUtama: 'Buat Kota Saya',
+    aksiUtama: buatKotaSaya,
+    teksKedua: bisaKembali ? 'Kembali ke kota undangan' : '',
+    aksiKedua: bisaKembali && kotaTampil
+      ? () => terapkanKota(kotaTampil, 'pengunjung') : null,
+  });
+  setTimeout(() => { try { elNamaKotaInput.focus(); } catch(e){} }, 60);
+}
+async function buatKotaSaya(){
+  const namaKota = elNamaKotaInput.value.trim();
+  if (!namaKota){
+    elGerbangGalat.textContent = 'Isi nama kota / usaha dulu.';
+    return;
+  }
+  elGerbangUtama.disabled = true;
+  elGerbangGalat.textContent = '';
+  try {
+    const payload = { nama_kota: namaKota };
+    if (dataLamaSiapMigrasi()){
+      payload.gedung_awal = dataLama.gedung.map(g =>
+        ({ slot:g.slot, nama:g.nama, link:g.link || '' }));
+      payload.huruf_berikut = dataLama.hurufBerikut ?? 6;
+    } else {
+      const awal = dataTemplateKosong();
+      payload.gedung_awal = awal.gedung.map(g =>
+        ({ slot:g.slot, nama:g.nama, link:g.link }));
+      payload.huruf_berikut = awal.hurufBerikut;
+    }
+    const hasil = await apiKota('buat_kota', payload);
+    kotaSaya = hasil.kota_saya;
+    terapkanKota(kotaSaya, 'pemilik');
+    toast('Kota ' + kotaSaya.nama_kota + ' siap. Ketuk Bagikan Kota ' +
+      'untuk membagikan link undangan Anda.');
+  } catch(e){
+    elGerbangUtama.disabled = false;
+    elGerbangGalat.textContent = pesanGalatServer(e) +
+      ' Kota belum dibuat, coba lagi.';
+  }
+}
+function pesanGalatServer(e){
+  const msg = String(e && e.message || e);
+  if (msg.includes('SERVER_NOT_CONFIGURED'))
+    return 'Server KotaKU belum terpasang (secret bot belum dipasang).';
+  if (msg.startsWith('INITDATA'))
+    return 'Sesi Telegram tidak terbaca. Tutup lalu buka lagi dari bot.';
+  if (msg === 'BUKAN_PEMILIK')
+    return 'Hanya pemilik kota yang bisa menyimpan editan.';
+  if (msg === 'LINK_GEDUNG_INVALID')
+    return 'Link gedung harus alamat https yang sah.';
+  if (msg === 'GEDUNG_INVALID' || msg === 'NAMA_KOTA_INVALID')
+    return 'Data tidak sah, periksa nama dan gedung.';
+  return 'Server KotaKU tidak terjangkau (' + msg + ').';
+}
+/* Simpan editan gedung kota sendiri ke server. Gagal = melempar
+   error supaya pemanggil memberi tahu editan BELUM tersimpan;
+   tidak ada simpanan diam-diam ke localStorage. */
+async function simpanKeServer(){
+  if (!kotaSaya) throw new Error('BUKAN_PEMILIK');
+  const hasil = await apiKota('simpan_gedung', {
+    kode: kotaSaya.kode,
+    gedung: data.gedung.map(g => ({ slot:g.slot, nama:g.nama, link:g.link || '' })),
+    huruf_berikut: data.hurufBerikut,
+  });
+  kotaSaya = hasil.kota_saya;
+  if (kotaTampil && kotaTampil.kode === kotaSaya.kode) kotaTampil = kotaSaya;
+  return kotaSaya;
+}
+function bukaKotaSaya(){
+  if (kotaSaya) terapkanKota(kotaSaya, 'pemilik');
+  else tampilFormBuatKota(mode === 'pengunjung');
+}
+elBuatKotaSaya.addEventListener('click', bukaKotaSaya);
+
+/* ---------- Pintu masuk: undangan vs langsung ---------- */
+async function mulaiKota(){
+  if (!tg || !tg.initData){
+    // Di luar Telegram tidak ada identitas yang bisa diverifikasi.
+    mode = 'pengunjung';
+    kotaTampil = null;
+    perbaruiModeUI();
+    tampilGerbang({
+      judul: 'Buka lewat Telegram',
+      isi: 'KotaKU dibuka lewat bot Telegram supaya kota Anda ' +
+        'tersimpan atas nama akun Anda dan pengunjung undangan ' +
+        'melihat kota yang sama.',
+      teksUtama: 'Buka @kotaku_id_bot',
+      aksiUtama: () => bukaLink('https://t.me/kotaku_id_bot'),
+    });
+    return;
+  }
+  mode = 'memuat';
+  perbaruiModeUI();
+  tampilGerbang({ judul: 'Memuat kota…',
+    isi: 'Sebentar, kota sedang disiapkan.' });
+  try {
+    const hasil = await apiKota('bootstrap',
+      { kode_undangan: kodeUndanganAwal });
+    kotaSaya = hasil.kota_saya || null;
+    if (hasil.kota_undangan){
+      // Pintu undangan: kota orang lain = pengunjung; kota sendiri
+      // dari link sendiri = pemilik.
+      if (hasil.kota_undangan.milik_saya)
+        terapkanKota(kotaSaya || hasil.kota_undangan, 'pemilik');
+      else terapkanKota(hasil.kota_undangan, 'pengunjung');
+      return;
+    }
+    if (hasil.undangan_tidak_ditemukan){
+      mode = 'galat';
+      perbaruiModeUI();
+      tampilGerbang({
+        judul: 'Kota undangan tidak ditemukan',
+        isi: 'Link undangan ini tidak menunjuk kota mana pun. ' +
+          'Minta link terbaru dari pemiliknya, atau buat kota Anda sendiri.',
+        teksUtama: kotaSaya ? 'Buka Kota Saya' : 'Buat Kota Saya',
+        aksiUtama: bukaKotaSaya,
+      });
+      return;
+    }
+    // Pintu langsung: sudah punya kota -> kota sendiri; belum ->
+    // langsung layar buat kota/profil usaha.
+    if (kotaSaya) terapkanKota(kotaSaya, 'pemilik');
+    else tampilFormBuatKota(false);
+  } catch(e){
+    // Server belum terpasang/tidak terjangkau: pesan jujur, bukan
+    // diam-diam kembali ke localStorage.
+    mode = 'galat';
+    perbaruiModeUI();
+    tampilGerbang({
+      judul: 'Server KotaKU belum siap',
+      isi: pesanGalatServer(e) + ' Data kota belum bisa dimuat ' +
+        'maupun disimpan bersama. Coba lagi sebentar lagi.',
+      teksUtama: 'Coba Lagi',
+      aksiUtama: mulaiKota,
+    });
+  }
+}
 
 /* ---------- Panggung 3D ---------- */
 const renderer = new THREE.WebGLRenderer({ antialias:true });
@@ -768,7 +967,20 @@ function buatGedung(g){
   g.grup = grup; g.papan = papan; g.pin = pin;
   return g;
 }
-for (const g of data.gedung) buatGedung(g);
+/* Bangun ulang semua gedung saat kota yang ditampilkan berganti
+   (undangan <-> kota sendiri, sesudah buat kota). */
+function bangunUlangGedung(){
+  for (const grup of [...bisaDiketuk]){
+    scene.remove(grup);
+    grup.traverse(o => {
+      if (o.material && o.material.map) o.material.map.dispose();
+    });
+  }
+  bisaDiketuk.length = 0;
+  penanda.length = 0;
+  for (const g of data.gedung) buatGedung(g);
+}
+bangunUlangGedung();
 
 /* Gapura khas Indonesia di sisi terbuka huruf U (v11):
    dua menara batu putih bertingkat seperti gapura candi bentar
@@ -1164,7 +1376,7 @@ becak(-10.4,46.6, 0.9); becak(10.4,46.6,-0.9);
 }
 
 /* ---------- Tambah gedung (khusus pemilik) ---------- */
-function tambahGedung(){
+async function tambahGedung(){
   if (!pemilik()) return null;
   const terpakai = new Set(data.gedung.map(g => g.slot));
   const slot = SLOT.findIndex((_, i) => !terpakai.has(i));
@@ -1175,7 +1387,16 @@ function tambahGedung(){
               tinggi: UKURAN_SLOT[slot].tinggi };
   data.gedung.push(g);
   buatGedung(g);
-  simpanData();
+  try {
+    await simpanKeServer();
+  } catch(e){
+    // Gagal simpan: gedung baru dibatalkan, jangan tampil seolah ada.
+    data.gedung = data.gedung.filter(x => x !== g);
+    data.hurufBerikut--;
+    bangunUlangGedung();
+    toast(pesanGalatServer(e) + ' Gedung baru belum tersimpan.');
+    return null;
+  }
   toast('Gedung baru ditambahkan: ' + g.nama);
   bukaEdit(g);   // langsung isi nama + linknya
   return g;
@@ -1183,25 +1404,31 @@ function tambahGedung(){
 elTambah.addEventListener('click', tambahGedung);
 
 /* ---------- Bagikan kota ----------
-   Satu ketuk membuka pilihan kirim Telegram (teman/grup) berisi
-   link bot KotaKU dan tulisan ajakan. Di luar Telegram memakai
-   menu bagikan bawaan HP, terakhir menyalin link. */
-const LINK_KOTA = 'https://t.me/kotaku_id_bot';
-const TEKS_BAGIKAN = 'Mampir ke KotaKU saya. Masuk kota, klik gedung, ' +
-  'langsung ke usaha pemiliknya.';
+   v13: yang dibagikan link undangan kota SENDIRI
+   (t.me/kotaku_id_bot?startapp=<kode-kota>), bukan link bot polos.
+   Satu ketuk membuka pilihan kirim Telegram (teman/grup). Di luar
+   Telegram memakai menu bagikan bawaan HP, terakhir menyalin link. */
 async function bagikanKota(){
+  if (!kotaSaya){
+    toast('Buat kota Anda dulu, baru link undangannya bisa dibagikan.');
+    return;
+  }
+  const tautanKota = linkUndangan(kotaSaya.kode);
+  const teksBagikan = 'Mampir ke kota ' + kotaSaya.nama_kota +
+    '. Masuk kota, klik gedung, langsung ke usaha pemiliknya. ' +
+    'Di sana Anda juga bisa membuat kota usaha Anda sendiri.';
   const tautanBagikan = 'https://t.me/share/url?url=' +
-    encodeURIComponent(LINK_KOTA) + '&text=' + encodeURIComponent(TEKS_BAGIKAN);
+    encodeURIComponent(tautanKota) + '&text=' + encodeURIComponent(teksBagikan);
   if (tg && tg.openTelegramLink){ tg.openTelegramLink(tautanBagikan); return; }
   if (navigator.share){
-    try { await navigator.share({ title:'KotaKU', text:TEKS_BAGIKAN, url:LINK_KOTA }); return; }
+    try { await navigator.share({ title:'KotaKU', text:teksBagikan, url:tautanKota }); return; }
     catch(e){ if (e && e.name === 'AbortError') return; }
   }
   try {
-    await navigator.clipboard.writeText(TEKS_BAGIKAN + ' ' + LINK_KOTA);
-    toast('Link kota tersalin. Tempel di chat mana pun untuk membagikannya.');
+    await navigator.clipboard.writeText(teksBagikan + ' ' + tautanKota);
+    toast('Link undangan kota tersalin. Tempel di chat mana pun untuk membagikannya.');
   } catch(e){
-    toast('Link kota: ' + LINK_KOTA);
+    toast('Link undangan kota: ' + tautanKota);
   }
 }
 document.getElementById('bagikanKota').addEventListener('click', bagikanKota);
@@ -1230,18 +1457,31 @@ function tutupEdit(){
 elEditLink.addEventListener('input', () => {
   elEditBuka.disabled = !rapikanLink(elEditLink.value);
 });
-document.getElementById('editSimpan').addEventListener('click', () => {
-  if (!gedungEdit) return;
+document.getElementById('editSimpan').addEventListener('click', async () => {
+  if (!gedungEdit || !pemilik()) return;
+  const g = gedungEdit;
+  const namaLama = g.nama, linkLama = g.link;
   const namaBaru = elEditNama.value.trim();
-  if (namaBaru) gedungEdit.nama = namaBaru;
-  gedungEdit.link = rapikanLink(elEditLink.value);
+  if (namaBaru) g.nama = namaBaru;
+  g.link = rapikanLink(elEditLink.value);
+  const tombolSimpan = document.getElementById('editSimpan');
+  tombolSimpan.disabled = true;
+  try {
+    await simpanKeServer();
+  } catch(e){
+    // Gagal: kembalikan nilai lama, beri tahu belum tersimpan.
+    g.nama = namaLama; g.link = linkLama;
+    tombolSimpan.disabled = false;
+    toast(pesanGalatServer(e) + ' Editan belum tersimpan.');
+    return;
+  }
+  tombolSimpan.disabled = false;
   // Perbarui papan nama + penanda emas
-  gedungEdit.papan.material.map.dispose();
-  gedungEdit.papan.material.map = teksturPapan(gedungEdit.nama, gedungEdit.atap);
-  gedungEdit.papan.material.needsUpdate = true;
-  gedungEdit.pin.visible = !!gedungEdit.link;
-  simpanData();
-  toast(gedungEdit.nama + ' tersimpan.');
+  g.papan.material.map.dispose();
+  g.papan.material.map = teksturPapan(g.nama, g.atap);
+  g.papan.material.needsUpdate = true;
+  g.pin.visible = !!g.link;
+  toast(g.nama + ' tersimpan di server.');
   tutupEdit();
 });
 elEditBuka.addEventListener('click', () => {
@@ -1447,11 +1687,8 @@ function tanganiKetukan(xAwal, yAwal, xAkhir, yAkhir){
     // supaya jelas ketukan diterima sebelum menu/link terbuka.
     g.denyutSampai = performance.now() + 420;
     if (pemilik()){ toast('Mengedit ' + g.nama); bukaEdit(g, xAwal, yAwal); }
-    else if (mode === 'klaim'){
-      toast('Klaim sebagai pemilik dulu untuk mengedit ' + g.nama + '.');
-      elKlaim.classList.remove('denyut');
-      void elKlaim.offsetWidth;   // ulang animasi denyut
-      elKlaim.classList.add('denyut');
+    else if (mode !== 'pengunjung'){
+      toast('Kota sedang disiapkan, tunggu sebentar.');
     }
     else if (g.link){ toast('Membuka ' + g.nama + '…'); bukaLink(g.link); }
     else toast(g.nama + ' masih kosong, belum terhubung.');
@@ -1575,7 +1812,7 @@ const AMBANG_GESER = 24;        // px; jari sungguhan sering bergeser belasan px
    klaim) diabaikan di sini; elemen itu menangani sendiri. */
 function mulaiDiUI(e){
   const t = e.target;
-  return t && t.closest && t.closest('button,input,#editLatar,#klaim,#pembuka');
+  return t && t.closest && t.closest('button,input,#editLatar,#gerbang,#pembuka');
 }
 function penunjukTurun(id, x, y){
   penunjukAktif.set(id, { x, y });
@@ -1699,6 +1936,7 @@ function putar(){
 }
 perbaruiModeUI();
 putar();
+mulaiKota();
 setTimeout(() => document.getElementById('pembuka').classList.add('hilang'), 600);
 
 function sesuaikanUkuran(){
@@ -1712,10 +1950,13 @@ if (window.visualViewport) visualViewport.addEventListener('resize', sesuaikanUk
 if (tg && tg.onEvent) { try { tg.onEvent('viewportChanged', sesuaikanUkuran); } catch(e){} }
 
 /* Pegangan untuk uji otomatis (tidak mengganggu pemakaian biasa) */
-window.__kotaku = { versi:'v12', npc, avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
+window.__kotaku = { versi:'v13', npc, avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
   get gedung(){ return data.gedung; },
   get data(){ return data; },
   get mode(){ return mode; },
+  get kotaSaya(){ return kotaSaya; },
+  get kotaTampil(){ return kotaTampil; },
+  linkUndangan, mulaiKota, bukaKotaSaya, tampilFormBuatKota,
   aturMode(m){ mode = m; perbaruiModeUI(); },
   tambahGedung, bukaEdit, tutupEdit, tabrakan, jalanKe, tanganiKetukan,
   get tujuan(){ return tujuanJalan; },
