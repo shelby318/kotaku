@@ -37,6 +37,12 @@
     font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(20,22,26,.45);display:none}
   #tambahGedung:active{background:#2c2f36}
 
+  /* Tombol bagikan kota (semua orang, kiri bawah) */
+  #bagikanKota{position:fixed;left:16px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:11;
+    background:#fff;color:#14161a;border:1px solid #d4af5f;border-radius:999px;padding:13px 20px;
+    font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(20,22,26,.35)}
+  #bagikanKota:active{background:#f4ecd9}
+
   /* Pemberitahuan singkat */
   #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));
     transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:14;
@@ -96,11 +102,12 @@
 <div id="layar"></div>
 
 <div id="header">
-  <h1><span class="bendera"></span>KotaKU <span id="versi">v11</span></h1>
+  <h1><span class="bendera"></span>KotaKU <span id="versi">v12</span></h1>
   <p>Ketuk untuk jalan • Geser putar kamera • Cubit zoom</p>
 </div>
 <div id="mode"></div>
 <button id="tambahGedung">＋ Tambah Gedung</button>
+<button id="bagikanKota">Bagikan Kota</button>
 <div id="toast"></div>
 
 <div id="klaim">
@@ -126,7 +133,7 @@
 
 <div id="pembuka">
   <h1><span class="bendera"></span>KotaKU</h1>
-  <p>Masuk kota, klik gedung, langsung ke usaha pemiliknya. (v11)</p>
+  <p>Masuk kota, klik gedung, langsung ke usaha pemiliknya. (v12)</p>
 </div>
 <script>
   // Pengaman: layar pembuka tidak boleh menelan sentuhan selamanya
@@ -1175,6 +1182,30 @@ function tambahGedung(){
 }
 elTambah.addEventListener('click', tambahGedung);
 
+/* ---------- Bagikan kota ----------
+   Satu ketuk membuka pilihan kirim Telegram (teman/grup) berisi
+   link bot KotaKU dan tulisan ajakan. Di luar Telegram memakai
+   menu bagikan bawaan HP, terakhir menyalin link. */
+const LINK_KOTA = 'https://t.me/kotaku_id_bot';
+const TEKS_BAGIKAN = 'Mampir ke KotaKU saya. Masuk kota, klik gedung, ' +
+  'langsung ke usaha pemiliknya.';
+async function bagikanKota(){
+  const tautanBagikan = 'https://t.me/share/url?url=' +
+    encodeURIComponent(LINK_KOTA) + '&text=' + encodeURIComponent(TEKS_BAGIKAN);
+  if (tg && tg.openTelegramLink){ tg.openTelegramLink(tautanBagikan); return; }
+  if (navigator.share){
+    try { await navigator.share({ title:'KotaKU', text:TEKS_BAGIKAN, url:LINK_KOTA }); return; }
+    catch(e){ if (e && e.name === 'AbortError') return; }
+  }
+  try {
+    await navigator.clipboard.writeText(TEKS_BAGIKAN + ' ' + LINK_KOTA);
+    toast('Link kota tersalin. Tempel di chat mana pun untuk membagikannya.');
+  } catch(e){
+    toast('Link kota: ' + LINK_KOTA);
+  }
+}
+document.getElementById('bagikanKota').addEventListener('click', bagikanKota);
+
 /* ---------- Menu edit gedung (khusus pemilik) ---------- */
 const elEditLatar = document.getElementById('editLatar');
 const elEditNama = document.getElementById('editNama');
@@ -1681,7 +1712,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', sesuaikanUk
 if (tg && tg.onEvent) { try { tg.onEvent('viewportChanged', sesuaikanUkuran); } catch(e){} }
 
 /* Pegangan untuk uji otomatis (tidak mengganggu pemakaian biasa) */
-window.__kotaku = { versi:'v11', npc, avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
+window.__kotaku = { versi:'v12', npc, avatar, SLOT, scene, camera, renderer, penanda, bisaDiketuk,
   get gedung(){ return data.gedung; },
   get data(){ return data; },
   get mode(){ return mode; },
